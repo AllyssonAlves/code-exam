@@ -239,7 +239,7 @@ export function ExamScreen({
   const currentTests = currentQuestion ? codeTestResults[currentQuestion.id] : null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950">
+    <div className="flex min-h-screen flex-col bg-zinc-50 dark:bg-[#09090b]">
       <Header
         examTitle={exam.title}
         examSubject={exam.subject}
@@ -287,8 +287,8 @@ export function ExamScreen({
       <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row">
         {/* Navegação lateral / superior de questões */}
         <aside className="w-full shrink-0 lg:w-64">
-          <div className="sticky top-[76px] rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/70">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <div className="sticky top-[76px] rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/70">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Navegação das Questões
             </h2>
 
@@ -298,8 +298,8 @@ export function ExamScreen({
                 const isActive = idx === currentIndex;
 
                 let statusBadgeClasses =
-                  'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300';
-                let dotClasses = 'bg-slate-300 dark:bg-slate-600';
+                  'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300';
+                let dotClasses = 'bg-zinc-300 dark:bg-zinc-600';
 
                 if (status === 'answered') {
                   statusBadgeClasses =
@@ -317,7 +317,7 @@ export function ExamScreen({
                     type="button"
                     onClick={() => setCurrentIndex(idx)}
                     className={`flex items-center justify-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs font-medium transition lg:justify-between ${statusBadgeClasses} ${
-                      isActive ? 'ring-2 ring-blue-500 ring-offset-1 dark:ring-offset-slate-900' : ''
+                      isActive ? 'ring-2 ring-blue-500 ring-offset-1 dark:ring-offset-zinc-900' : ''
                     }`}
                   >
                     <div className="flex min-w-0 items-center gap-2">
@@ -336,9 +336,9 @@ export function ExamScreen({
             </div>
 
             {/* Legenda */}
-            <div className="mt-4 hidden space-y-1.5 border-t border-slate-200 pt-3 text-[11px] text-slate-500 dark:border-slate-800 dark:text-slate-400 lg:block">
+            <div className="mt-4 hidden space-y-1.5 border-t border-zinc-200 pt-3 text-[11px] text-zinc-500 dark:border-zinc-800 dark:text-zinc-400 lg:block">
               <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-600" />
+                <span className="h-2.5 w-2.5 rounded-full bg-zinc-300 dark:bg-zinc-600" />
                 <span>Não respondida</span>
               </div>
               <div className="flex items-center gap-2">
@@ -356,23 +356,23 @@ export function ExamScreen({
         {/* Área da Questão Atual */}
         <main className="min-w-0 flex-1">
           {currentQuestion.type === 'multiple_choice' ? (
-            <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/70">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4 dark:border-slate-800">
+            <div className="mx-auto max-w-3xl rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/70">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 pb-4 dark:border-zinc-800">
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/10 px-2.5 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
                     <HelpCircle className="h-3.5 w-3.5" />
                     Múltipla Escolha
                   </span>
-                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
                     Questão {currentIndex + 1} de {questions.length}
                   </span>
                 </div>
-                <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <span className="rounded-md bg-zinc-100 px-2.5 py-1 text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                   {currentQuestion.points} pts
                 </span>
               </div>
 
-              <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
+              <h2 className="mb-4 text-xl font-bold text-zinc-900 dark:text-white">
                 {currentQuestion.title}
               </h2>
 
@@ -387,7 +387,7 @@ export function ExamScreen({
                       className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${
                         isSelected
                           ? 'border-blue-500 bg-blue-50/70 ring-1 ring-blue-500 dark:border-blue-500 dark:bg-blue-950/40'
-                          : 'border-slate-200 bg-slate-50/60 hover:border-slate-300 hover:bg-slate-100/70 dark:border-slate-800 dark:bg-slate-950/40 dark:hover:border-slate-700 dark:hover:bg-slate-900'
+                          : 'border-zinc-200 bg-zinc-50/60 hover:border-zinc-300 hover:bg-zinc-100/70 dark:border-zinc-800 dark:bg-zinc-950/40 dark:hover:border-zinc-700 dark:hover:bg-zinc-900'
                       }`}
                     >
                       <input
@@ -402,12 +402,12 @@ export function ExamScreen({
                         className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
                           isSelected
                             ? 'bg-blue-600 text-white'
-                            : 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                            : 'bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
                         }`}
                       >
                         {opt.id}
                       </span>
-                      <span className="pt-0.5 font-mono text-sm text-slate-800 dark:text-slate-200">
+                      <span className="pt-0.5 font-mono text-sm text-zinc-800 dark:text-zinc-200">
                         {opt.text}
                       </span>
                     </label>
@@ -416,12 +416,12 @@ export function ExamScreen({
               </div>
 
               {/* Botões Anterior / Próxima */}
-              <div className="mt-8 flex items-center justify-between border-t border-slate-200 pt-4 dark:border-slate-800">
+              <div className="mt-8 flex items-center justify-between border-t border-zinc-200 pt-4 dark:border-zinc-800">
                 <button
                   type="button"
                   disabled={currentIndex === 0}
                   onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3.5 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
                 >
                   <ChevronLeft className="h-4 w-4" />
                   Anterior
@@ -441,24 +441,24 @@ export function ExamScreen({
             /* Questão de Programação (Python) — Layout Dividido */
             <div className="grid gap-4 lg:grid-cols-12">
               {/* Esquerda: Enunciado + Exemplos */}
-              <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/70 lg:col-span-5">
+              <div className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/70 lg:col-span-5">
                 <div>
-                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 pb-3 dark:border-zinc-800">
                     <div className="flex items-center gap-2">
                       <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                         <Code2 className="h-3.5 w-3.5" />
                         Programação Python
                       </span>
-                      <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
                         Q{currentIndex + 1}/{questions.length}
                       </span>
                     </div>
-                    <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                    <span className="rounded-md bg-zinc-100 px-2.5 py-1 text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                       {currentQuestion.points} pts
                     </span>
                   </div>
 
-                  <h2 className="mb-3 text-lg font-bold text-slate-900 dark:text-white">
+                  <h2 className="mb-3 text-lg font-bold text-zinc-900 dark:text-white">
                     {currentQuestion.title}
                   </h2>
 
@@ -466,7 +466,7 @@ export function ExamScreen({
 
                   {/* Exemplos visíveis */}
                   <div className="mt-6">
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                       Exemplos de Entrada e Saída
                     </h3>
                     <div className="mt-2.5 space-y-2.5">
@@ -475,20 +475,20 @@ export function ExamScreen({
                         .map((tc, idx) => (
                           <div
                             key={tc.id}
-                            className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-slate-950/70"
+                            className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-xs dark:border-zinc-800 dark:bg-zinc-950/70"
                           >
-                            <div className="mb-1.5 font-medium text-slate-500 dark:text-slate-400">
+                            <div className="mb-1.5 font-medium text-zinc-500 dark:text-zinc-400">
                               Exemplo {idx + 1} — {tc.description}
                             </div>
                             <div className="space-y-1 font-mono text-[12px]">
                               <div>
-                                <span className="text-slate-500">Chamada: </span>
+                                <span className="text-zinc-500">Chamada: </span>
                                 <span className="text-blue-600 dark:text-sky-400">
                                   {formatCallSignature(currentQuestion.functionName, tc.args)}
                                 </span>
                               </div>
                               <div>
-                                <span className="text-slate-500">Retorno esperado: </span>
+                                <span className="text-zinc-500">Retorno esperado: </span>
                                 <span className="text-emerald-600 dark:text-emerald-400">
                                   {formatPyValue(tc.expected)}
                                 </span>
@@ -499,7 +499,7 @@ export function ExamScreen({
                     </div>
 
                     {(currentQuestion.testCases ?? []).some((tc) => tc.hidden) && (
-                      <div className="mt-3 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-100/70 px-3 py-2 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+                      <div className="mt-3 flex items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-100/70 px-3 py-2 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
                         <EyeOff className="h-3.5 w-3.5 shrink-0" />
                         <span>
                           +{' '}
@@ -512,12 +512,12 @@ export function ExamScreen({
                 </div>
 
                 {/* Navegação inferior esquerda */}
-                <div className="mt-6 flex items-center justify-between border-t border-slate-200 pt-4 dark:border-slate-800">
+                <div className="mt-6 flex items-center justify-between border-t border-zinc-200 pt-4 dark:border-zinc-800">
                   <button
                     type="button"
                     disabled={currentIndex === 0}
                     onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
                   >
                     <ChevronLeft className="h-4 w-4" />
                     Anterior
@@ -537,11 +537,11 @@ export function ExamScreen({
               {/* Direita: Editor CodeMirror + Console / Testes */}
               <div className="flex flex-col gap-4 lg:col-span-7">
                 {/* Editor Card */}
-                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-950/80">
+                <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 bg-zinc-50 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/80">
                     <div className="flex items-center gap-2">
                       <FileCode2 className="h-4 w-4 text-blue-600 dark:text-sky-400" />
-                      <span className="font-mono text-xs font-semibold text-slate-800 dark:text-slate-200">
+                      <span className="font-mono text-xs font-semibold text-zinc-800 dark:text-zinc-200">
                         {currentQuestion.functionName}.py
                       </span>
                       {exam.blockPaste && (
@@ -560,7 +560,7 @@ export function ExamScreen({
                         type="button"
                         onClick={handleResetCode}
                         title="Restaurar código inicial"
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                        className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-600 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                         <span className="hidden sm:inline">Restaurar</span>
@@ -570,7 +570,7 @@ export function ExamScreen({
                         type="button"
                         onClick={handleRunCode}
                         disabled={isRunningCode || isRunningTests}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-700 dark:hover:bg-slate-600"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-700 dark:hover:bg-zinc-600"
                       >
                         {isRunningCode ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -616,16 +616,16 @@ export function ExamScreen({
                 </div>
 
                 {/* Console / Resultados dos Testes */}
-                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                  <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-2 dark:border-slate-800 dark:bg-slate-950/80">
+                <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                  <div className="flex items-center justify-between border-b border-zinc-200 bg-zinc-50 px-4 py-2 dark:border-zinc-800 dark:bg-zinc-950/80">
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => setOutputTab('console')}
                         className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                           outputTab === 'console'
-                            ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white'
-                            : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                            ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-800 dark:text-white'
+                            : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
                         }`}
                       >
                         <Terminal className="h-3.5 w-3.5" />
@@ -636,8 +636,8 @@ export function ExamScreen({
                         onClick={() => setOutputTab('tests')}
                         className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                           outputTab === 'tests'
-                            ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white'
-                            : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                            ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-800 dark:text-white'
+                            : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
                         }`}
                       >
                         <FlaskConical className="h-3.5 w-3.5" />
@@ -660,12 +660,12 @@ export function ExamScreen({
                   <div className="min-h-[180px] max-h-[280px] overflow-y-auto p-4">
                     {outputTab === 'console' ? (
                       !currentConsole ? (
-                        <p className="font-mono text-xs text-slate-400 dark:text-slate-500">
+                        <p className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
                           Clique em &quot;Executar Código&quot; para rodar seu script Python e visualizar a saída aqui.
                         </p>
                       ) : (
                         <div className="space-y-3 font-mono text-xs">
-                          <div className="flex items-center justify-between text-[11px] text-slate-500">
+                          <div className="flex items-center justify-between text-[11px] text-zinc-500">
                             <span>
                               Status:{' '}
                               <strong
@@ -683,10 +683,10 @@ export function ExamScreen({
 
                           {currentConsole.stdout && (
                             <div>
-                              <div className="mb-1 text-[10px] uppercase tracking-wider text-slate-400">
+                              <div className="mb-1 text-[10px] uppercase tracking-wider text-zinc-400">
                                 stdout
                               </div>
-                              <pre className="whitespace-pre-wrap rounded-lg bg-slate-950 p-3 text-slate-100">
+                              <pre className="whitespace-pre-wrap rounded-lg bg-zinc-950 p-3 text-zinc-100">
                                 {currentConsole.stdout}
                               </pre>
                             </div>
@@ -717,30 +717,30 @@ export function ExamScreen({
                           {currentConsole.ok &&
                             !currentConsole.stdout &&
                             !currentConsole.stderr && (
-                              <p className="text-slate-500 dark:text-slate-400">
+                              <p className="text-zinc-500 dark:text-zinc-400">
                                 (Nenhuma saída impressa com print.)
                               </p>
                             )}
                         </div>
                       )
                     ) : !currentTests ? (
-                      <p className="font-mono text-xs text-slate-400 dark:text-slate-500">
+                      <p className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
                         Clique em &quot;Rodar Testes&quot; para validar sua função contra os casos visíveis e ocultos.
                       </p>
                     ) : (
                       <div className="space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-950/70">
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-950/70">
                           <div className="flex items-center gap-2 font-semibold">
                             {currentTests.allPassed ? (
                               <CheckCircle2 className="h-4 w-4 text-emerald-500" />
                             ) : (
                               <XCircle className="h-4 w-4 text-amber-500" />
                             )}
-                            <span className="text-slate-900 dark:text-white">
+                            <span className="text-zinc-900 dark:text-white">
                               {currentTests.passedCount} de {currentTests.totalCount} testes aprovados
                             </span>
                           </div>
-                          <span className="font-mono text-[11px] text-slate-500">
+                          <span className="font-mono text-[11px] text-zinc-500">
                             {currentTests.durationMs} ms
                           </span>
                         </div>
@@ -768,7 +768,7 @@ export function ExamScreen({
                                   ) : (
                                     <XCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
                                   )}
-                                  <span className="text-slate-800 dark:text-slate-100">
+                                  <span className="text-zinc-800 dark:text-zinc-100">
                                     Teste #{idx + 1}{' '}
                                     {tc.hidden ? '(Oculto)' : `— ${tc.description}`}
                                   </span>
@@ -785,20 +785,20 @@ export function ExamScreen({
                               </div>
 
                               {tc.hidden ? (
-                                <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
                                   <EyeOff className="h-3.5 w-3.5" />
                                   <span>
                                     Entrada e saída deste caso de teste são ocultas.
                                   </span>
                                 </p>
                               ) : (
-                                <div className="mt-2 space-y-1 font-mono text-[11px] text-slate-700 dark:text-slate-300">
+                                <div className="mt-2 space-y-1 font-mono text-[11px] text-zinc-700 dark:text-zinc-300">
                                   <div>
-                                    <span className="text-slate-500">Entrada: </span>
+                                    <span className="text-zinc-500">Entrada: </span>
                                     {formatCallSignature(currentQuestion.functionName, tc.args)}
                                   </div>
                                   <div>
-                                    <span className="text-slate-500">Esperado: </span>
+                                    <span className="text-zinc-500">Esperado: </span>
                                     {formatPyValue(tc.expected)}
                                   </div>
                                   {tc.error ? (
@@ -807,7 +807,7 @@ export function ExamScreen({
                                     </pre>
                                   ) : (
                                     <div>
-                                      <span className="text-slate-500">Obtido: </span>
+                                      <span className="text-zinc-500">Obtido: </span>
                                       {tc.actual}
                                     </div>
                                   )}
@@ -828,16 +828,16 @@ export function ExamScreen({
 
       {/* Toast discreto de avisos (anti-cola / colagem bloqueada) */}
       {toastMessage && (
-        <div className="fixed bottom-4 right-4 z-40 max-w-sm rounded-xl border border-amber-500/40 bg-white/95 p-3.5 shadow-lg backdrop-blur dark:bg-slate-900/95">
+        <div className="fixed bottom-4 right-4 z-40 max-w-sm rounded-xl border border-amber-500/40 bg-white/95 p-3.5 shadow-lg backdrop-blur dark:bg-zinc-900/95">
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-            <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
+            <p className="text-xs font-medium text-zinc-800 dark:text-zinc-200">
               {toastMessage.message}
             </p>
             <button
               type="button"
               onClick={() => setToastMessage(null)}
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
             >
               <X className="h-4 w-4" />
             </button>
@@ -847,12 +847,12 @@ export function ExamScreen({
 
       {/* Modal de confirmação de finalização */}
       {showFinishModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
+            <h3 className="text-lg font-bold text-zinc-900 dark:text-white">
               Finalizar Avaliação?
             </h3>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+            <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-300">
               Você respondeu{' '}
               <strong>
                 {answeredCount} de {questions.length}
@@ -871,7 +871,7 @@ export function ExamScreen({
                 type="button"
                 onClick={() => setShowFinishModal(false)}
                 disabled={isFinishing}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                className="rounded-xl border border-zinc-200 px-4 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
               >
                 Continuar Prova
               </button>

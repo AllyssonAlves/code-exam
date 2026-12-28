@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import examsData from './data/exams.json';
 import { StartScreen } from './components/StartScreen';
 import { ExamScreen } from './components/ExamScreen';
 import { ResultScreen } from './components/ResultScreen';
+import { TeacherDashboard } from './components/TeacherDashboard';
+import { TeacherLoginModal } from './components/teacher/TeacherLoginModal';
 import { calculateExamResult } from './utils/scoring';
 import {
   clearSession,
@@ -11,11 +12,31 @@ import {
   saveSession,
   saveTheme,
 } from './utils/storage';
+import {
+  loadAuthenticatedStudent,
+  loadCatalog,
+  loadSettings,
+  loadStudents,
+  resetCatalogToDefault,
+  resetStudentsToDefault,
+  saveAuthenticatedStudent,
+  saveCatalog,
+  saveSettings,
+  saveStudents,
+} from './utils/store';
 import { runPythonTests } from './utils/pyodideRunner';
 
 export function App() {
-  const years = examsData.years ?? [];
-  const exams = examsData.exams ?? [];
+  const [catalog, setCatalog] = useState(() => loadCatalog());
+  const [students, setStudents] = useState(() => loadStudents());
+  const [settings, setSettings] = useState(() => loadSettings());
+  const [authenticatedStudent, setAuthenticatedStudent] = useState(() =>
+    loadAuthenticatedStudent()
+  );
+
+  const [teacherModalOpen, setTeacherModalOpen] = useState(false);
+  const [teacherMode, setTeacherMode] = useState(false);
+
   const [theme, setTheme] = useState(() => loadTheme());
   const [session, setSession] = useState(() => loadSession());
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -23,7 +44,9 @@ export function App() {
 
   const finishingRef = useRef(false);
 
-  // Sincroniza classe dark no <html>
+  const years = catalog.years ?? [];
+  const exams = catalog.exams ?? [];
+
   useEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') {
@@ -34,15 +57,17 @@ export function App() {
     saveTheme(theme);
   }, [theme]);
 
-  // Persiste sessão no localStorage a cada atualização
   useEffect(() => {
     saveSession(session);
   }, [session]);
 
   const activeExam = useMemo(() => {
     if (!session?.examId) return null;
+    if (session.examSnapshot && session.examSnapshot.id === session.examId) {
+      return exams.find((e) => e.id === session.examId) ?? session.examSnapshot;
+    }
     return exams.find((e) => e.id === session.examId) ?? null;
-  }, [exams, session?.examId]);
+  }, [exams, session?.examId, session?.examSnapshot]);
 
   const remainingSeconds = useMemo(() => {
     if (!session || session.status !== 'in_progress' || !session.endTimeMs) return 0;
@@ -60,7 +85,6 @@ export function App() {
       try {
         const updatedTestResults = { ...(session.codeTestResults ?? {}) };
 
-        // Avalia automaticamente questões de programação cujo código foi alterado e ainda não foi testado após a última edição
         for (const question of activeExam.questions) {
           if (question.type !== 'coding') continue;
           const studentCode =
@@ -81,7 +105,7 @@ export function App() {
                 evaluatedCode: studentCode,
               };
             } catch {
-              // Se Pyodide não puder rodar (ex: offline), mantém resultado anterior ou vazio sem travar entrega
+              // Mantém resultado anterior caso offline
             }
           }
         }
@@ -113,7 +137,6 @@ export function App() {
     [session, activeExam]
   );
 
-  // Cronômetro regressivo baseado em timestamp absoluto (resiste a F5)
   useEffect(() => {
     if (!session || session.status !== 'in_progress') return;
 
@@ -133,7 +156,48 @@ export function App() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
-  const handleStartExam = ({ studentName, studentYear, studentClass, exam }) => {
+  const handleStudentLogin = (studentObj) => {
+    saveAuthenticatedStudent(studentObj);
+    setAuthenticatedStudent(studentObj);
+  };
+
+  const handleStudentLogout = () => {
+    saveAuthenticatedStudent(null);
+    setAuthenticatedStudent(null);
+  };
+
+  const handleUpdateCatalog = (nextCatalog) => {
+    saveCatalog(nextCatalog);
+    setCatalog(nextCatalog);
+  };
+
+  const handleUpdateStudents = (nextStudents) => {
+    saveStudents(nextStudents);
+    setStudents(nextStudents);
+  };
+
+  const handleUpdateSettings = (nextSettings) => {
+    saveSettings(nextSettings);
+    setSettings(nextSettings);
+  };
+
+  const handleResetCatalog = () => {
+    const restored = resetCatalogToDefault();
+    setCatalog(restored);
+  };
+
+  const handleResetStudents = () => {
+    const restored = resetStudentsToDefault();
+    setStudents(restored);
+  };
+
+  const handleStartExam = ({
+    studentName,
+    studentEmail,
+    studentYear,
+    studentClass,
+    exam,
+  }) => {
     const startMs = Date.now();
     const initialAnswers = {};
     for (const q of exam.questions) {
@@ -146,7 +210,9 @@ export function App() {
     setSession({
       status: 'in_progress',
       examId: exam.id,
+      examSnapshot: exam,
       studentName,
+      studentEmail,
       studentYear,
       studentClass,
       startedAt: new Date(startMs).toISOString(),
@@ -234,8 +300,10 @@ export function App() {
       <ResultScreen
         exam={activeExam}
         studentName={session.studentName}
+        studentEmail={session.studentEmail}
         studentYear={session.studentYear}
         studentClass={session.studentClass}
+        webhookUrl={settings.webhookUrl}
         result={result}
         timeSpentSeconds={session.timeSpentSeconds ?? 0}
         tabSwitchLog={session.tabSwitchLog ?? []}
@@ -249,14 +317,52 @@ export function App() {
     );
   }
 
+  if (teacherMode) {
+    return (
+      <TeacherDashboard
+        years={years}
+        exams={exams}
+        students={students}
+        settings={settings}
+        onUpdateCatalog={handleUpdateCatalog}
+        onUpdateStudents={handleUpdateStudents}
+        onUpdateSettings={handleUpdateSettings}
+        onResetCatalog={handleResetCatalog}
+        onResetStudents={handleResetStudents}
+        onExit={() => setTeacherMode(false)}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+      />
+    );
+  }
+
   return (
-    <StartScreen
-      years={years}
-      exams={exams}
-      theme={theme}
-      onToggleTheme={handleToggleTheme}
-      onStartExam={handleStartExam}
-    />
+    <>
+      <StartScreen
+        years={years}
+        exams={exams}
+        students={students}
+        settings={settings}
+        authenticatedStudent={authenticatedStudent}
+        onStudentLogin={handleStudentLogin}
+        onStudentLogout={handleStudentLogout}
+        onOpenTeacherPanel={() => setTeacherModalOpen(true)}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        onStartExam={handleStartExam}
+      />
+
+      {teacherModalOpen && (
+        <TeacherLoginModal
+          expectedHash={settings.teacherPasswordHash}
+          onSuccess={() => {
+            setTeacherModalOpen(false);
+            setTeacherMode(true);
+          }}
+          onClose={() => setTeacherModalOpen(false)}
+        />
+      )}
+    </>
   );
 }
 

@@ -19,8 +19,10 @@ import { ThemeToggle } from './ThemeToggle';
 export function ResultScreen({
   exam,
   studentName,
+  studentEmail,
   studentYear,
   studentClass,
+  webhookUrl,
   result,
   timeSpentSeconds,
   tabSwitchLog,
@@ -34,6 +36,8 @@ export function ResultScreen({
   const [submitStatus, setSubmitStatus] = useState('idle'); // 'idle' | 'sending' | 'sent' | 'error'
   const [submitMessage, setSubmitMessage] = useState('');
 
+  const targetWebhook = (webhookUrl || SUBMIT_WEBHOOK_URL || '').trim();
+
   const payload = {
     app: 'CodeExam',
     examId: exam.id,
@@ -41,6 +45,7 @@ export function ResultScreen({
     year: exam.year ?? studentYear ?? '',
     subject: exam.subject ?? '',
     studentName,
+    studentEmail: studentEmail ?? '',
     studentYear: studentYear ?? exam.year ?? '',
     studentClass,
     startedAt,
@@ -62,11 +67,11 @@ export function ResultScreen({
   };
 
   const sendToWebhook = async () => {
-    if (!SUBMIT_WEBHOOK_URL) return;
+    if (!targetWebhook) return;
     setSubmitStatus('sending');
     setSubmitMessage('');
     try {
-      const response = await fetch(SUBMIT_WEBHOOK_URL, {
+      const response = await fetch(targetWebhook, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -87,9 +92,8 @@ export function ResultScreen({
     }
   };
 
-  // Dispara envio automático se SUBMIT_WEBHOOK_URL estiver configurado
   useEffect(() => {
-    if (SUBMIT_WEBHOOK_URL) {
+    if (targetWebhook) {
       sendToWebhook();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -117,127 +121,126 @@ export function ResultScreen({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <header className="border-b border-slate-200 bg-white/80 backdrop-blur dark:border-slate-800 dark:bg-slate-950/80">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
+    <div className="min-h-screen bg-zinc-50 dark:bg-[#09090b]">
+      <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-white/85 backdrop-blur-md dark:border-zinc-800/80 dark:bg-[#09090b]/85">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white">
-              <Code2 className="h-5 w-5" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-white dark:bg-white dark:text-zinc-900">
+              <Code2 className="h-4 w-4" />
             </div>
-            <span className="text-base font-bold text-slate-900 dark:text-white">
-              CodeExam — Resultado
+            <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+              CodeExam · Resultado
             </span>
           </div>
           <ThemeToggle theme={theme} onToggleTheme={onToggleTheme} />
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 animate-fade-up">
         {autoFinished && (
-          <div className="flex items-center gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm font-medium text-amber-800 dark:text-amber-300">
+          <div className="flex items-center gap-2.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm font-medium text-amber-800 dark:text-amber-300">
             <Clock className="h-4 w-4 shrink-0" />
             <span>O tempo limite da prova expirou e sua avaliação foi finalizada automaticamente.</span>
           </div>
         )}
 
         {/* Cartão Principal de Nota */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/70">
+        <section className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-2xs dark:border-zinc-800/90 dark:bg-zinc-900/60">
           <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
             <div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium">
                 {exam.year && (
-                  <span className="rounded-md bg-blue-500/10 px-2 py-0.5 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+                  <span className="rounded-md bg-blue-500/10 px-2 py-0.5 text-blue-600 dark:text-blue-400">
                     {exam.year}
                   </span>
                 )}
                 {exam.subject && (
-                  <span className="rounded-md bg-indigo-500/10 px-2 py-0.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                  <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                     {exam.subject}
                   </span>
                 )}
               </div>
-              <span className="mt-1.5 block text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+              <span className="mt-2 block text-xs font-medium text-zinc-500 dark:text-zinc-400">
                 {exam.title}
               </span>
-              <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
+              <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
                 {studentName}
               </h1>
-              <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
-                Turma: <span className="font-medium text-slate-700 dark:text-slate-300">{studentClass}</span>
+              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                {studentClass}
+                {studentEmail ? ` · ${studentEmail}` : ''}
               </p>
             </div>
 
-            <div className="flex items-center gap-4 rounded-2xl border border-blue-200 bg-blue-50/70 px-6 py-4 dark:border-blue-900/60 dark:bg-blue-950/40">
-              <Award className="h-10 w-10 text-blue-600 dark:text-blue-400" />
+            <div className="flex items-center gap-4 rounded-2xl border border-zinc-200/80 bg-zinc-50 px-6 py-4 dark:border-zinc-800 dark:bg-zinc-950/70">
+              <Award className="h-9 w-9 text-blue-600 dark:text-blue-400" />
               <div>
-                <div className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                <div className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                   Nota Final
                 </div>
-                <div className="text-3xl font-extrabold text-slate-900 dark:text-white">
+                <div className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
                   {result.grade10.toFixed(1)}{' '}
-                  <span className="text-sm font-medium text-slate-500">/ 10.0</span>
+                  <span className="text-sm font-medium text-zinc-400">/ 10.0</span>
                 </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
+                <div className="text-xs text-zinc-500">
                   {result.earnedPoints} / {result.totalPoints} pts ({result.percentage}%)
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Métricas */}
-          <div className="mt-6 grid grid-cols-1 gap-3 border-t border-slate-200 pt-5 dark:border-slate-800 sm:grid-cols-3">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
-              <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div className="mt-6 grid grid-cols-1 gap-3 border-t border-zinc-200/80 pt-5 dark:border-zinc-800/80 sm:grid-cols-3">
+            <div className="rounded-xl border border-zinc-200/70 bg-zinc-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-950/50">
+              <div className="flex items-center gap-2 text-xs text-zinc-500">
                 <Clock className="h-4 w-4 text-blue-500" />
                 <span>Tempo gasto</span>
               </div>
-              <p className="mt-1 font-mono text-lg font-bold text-slate-900 dark:text-white">
+              <p className="mt-1 font-mono text-lg font-semibold text-zinc-900 dark:text-zinc-100">
                 {formatDuration(timeSpentSeconds)}
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
-              <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div className="rounded-xl border border-zinc-200/70 bg-zinc-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-950/50">
+              <div className="flex items-center gap-2 text-xs text-zinc-500">
                 <AlertTriangle
                   className={`h-4 w-4 ${tabSwitchLog.length > 0 ? 'text-amber-500' : 'text-emerald-500'}`}
                 />
                 <span>Trocas de aba / foco</span>
               </div>
-              <p className="mt-1 text-lg font-bold text-slate-900 dark:text-white">
+              <p className="mt-1 text-lg font-semibold text-zinc-900 dark:text-zinc-100">
                 {tabSwitchLog.length}
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
-              <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div className="rounded-xl border border-zinc-200/70 bg-zinc-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-950/50">
+              <div className="flex items-center gap-2 text-xs text-zinc-500">
                 <CheckCircle2 className="h-4 w-4 text-emerald-500" />
                 <span>Questões respondidas</span>
               </div>
-              <p className="mt-1 text-lg font-bold text-slate-900 dark:text-white">
+              <p className="mt-1 text-lg font-semibold text-zinc-900 dark:text-zinc-100">
                 {result.questionResults.filter((q) => q.answered).length} /{' '}
                 {result.questionResults.length}
               </p>
             </div>
           </div>
 
-          {/* Ações de Exportação / Webhook */}
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5 dark:border-slate-800">
-            <div className="flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200/80 pt-5 dark:border-zinc-800/80">
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={handleDownloadJson}
-                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500"
+                className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
               >
                 <Download className="h-4 w-4" />
                 Baixar Relatório (.json)
               </button>
 
-              {SUBMIT_WEBHOOK_URL && (
+              {targetWebhook && (
                 <button
                   type="button"
                   onClick={sendToWebhook}
                   disabled={submitStatus === 'sending'}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-100 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-100 disabled:opacity-60 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                 >
                   {submitStatus === 'sending' ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -254,24 +257,24 @@ export function ResultScreen({
                 href={PROJECTS_SITE.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-blue-900/60"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
               >
                 <span>{PROJECTS_SITE.label}</span>
-                <ExternalLink className="h-4 w-4" />
+                <ExternalLink className="h-3.5 w-3.5 opacity-70" />
               </a>
 
               <button
                 type="button"
                 onClick={onRestart}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-4 py-2.5 text-xs font-medium text-zinc-600 transition hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
               >
-                <RotateCcw className="h-4 w-4" />
+                <RotateCcw className="h-3.5 w-3.5" />
                 Voltar ao Início
               </button>
             </div>
           </div>
 
-          {SUBMIT_WEBHOOK_URL && submitMessage && (
+          {targetWebhook && submitMessage && (
             <div
               className={`mt-4 rounded-xl border px-4 py-2.5 text-xs font-medium ${
                 submitStatus === 'sent'
@@ -283,20 +286,20 @@ export function ResultScreen({
             </div>
           )}
 
-          {!SUBMIT_WEBHOOK_URL && (
-            <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-              Modo offline ativo (nenhuma URL de webhook configurada em <code>src/config.js</code>). Baixe o arquivo <code>.json</code> e envie ao professor.
+          {!targetWebhook && (
+            <p className="mt-3 text-xs text-zinc-500">
+              Modo offline ativo. Baixe o arquivo <code>.json</code> como comprovante ou configure um webhook no Painel do Professor.
             </p>
           )}
         </section>
 
         {/* Detalhamento por Questão */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/70">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+        <section className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-2xs dark:border-zinc-800/90 dark:bg-zinc-900/60">
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             Desempenho por Questão
           </h2>
 
-          <div className="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
+          <div className="mt-4 divide-y divide-zinc-200/70 dark:divide-zinc-800/70">
             {result.questionResults.map((q, idx) => {
               const isFull = q.pointsEarned === q.maxPoints;
               const isPartial = q.pointsEarned > 0 && q.pointsEarned < q.maxPoints;
@@ -316,25 +319,25 @@ export function ResultScreen({
                     )}
 
                     <div>
-                      <div className="text-sm font-semibold text-slate-900 dark:text-white">
+                      <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                         Questão {idx + 1}: {q.title}
                       </div>
 
                       {q.type === 'multiple_choice' ? (
-                        <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        <div className="mt-1 text-xs text-zinc-500">
                           Sua resposta:{' '}
-                          <span className="font-mono font-semibold text-slate-700 dark:text-slate-200">
+                          <span className="font-mono font-semibold text-zinc-700 dark:text-zinc-200">
                             {q.selectedOption ?? 'Em branco'}
                           </span>{' '}
-                          • Gabarito:{' '}
+                          · Gabarito:{' '}
                           <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
                             {q.correctOption}
                           </span>
                         </div>
                       ) : (
-                        <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        <div className="mt-1 text-xs text-zinc-500">
                           Casos de teste aprovados:{' '}
-                          <span className="font-semibold text-slate-700 dark:text-slate-200">
+                          <span className="font-semibold text-zinc-700 dark:text-zinc-200">
                             {q.passedTests} / {q.totalTests}
                           </span>
                           {!q.tested && ' (avaliado na entrega)'}
@@ -343,7 +346,7 @@ export function ResultScreen({
                     </div>
                   </div>
 
-                  <div className="shrink-0 self-start rounded-lg bg-slate-100 px-3 py-1.5 font-mono text-xs font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-200 sm:self-center">
+                  <div className="shrink-0 self-start rounded-lg bg-zinc-100 px-3 py-1.5 font-mono text-xs font-semibold text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200 sm:self-center">
                     {q.pointsEarned} / {q.maxPoints} pts
                   </div>
                 </div>

@@ -8,7 +8,7 @@ function renderInlineFormatting(text, keyPrefix) {
       return (
         <code
           key={`${keyPrefix}-${idx}`}
-          className="rounded bg-slate-200/80 px-1.5 py-0.5 font-mono text-[0.88em] text-blue-700 dark:bg-slate-800 dark:text-sky-300"
+          className="rounded bg-zinc-200/80 px-1.5 py-0.5 font-mono text-[0.88em] text-blue-700 dark:bg-zinc-800 dark:text-sky-300"
         >
           {token.slice(1, -1)}
         </code>
@@ -16,7 +16,7 @@ function renderInlineFormatting(text, keyPrefix) {
     }
     if (token.startsWith('**') && token.endsWith('**') && token.length >= 4) {
       return (
-        <strong key={`${keyPrefix}-${idx}`} className="font-semibold text-slate-900 dark:text-white">
+        <strong key={`${keyPrefix}-${idx}`} className="font-semibold text-zinc-900 dark:text-white">
           {token.slice(2, -2)}
         </strong>
       );
@@ -32,7 +32,7 @@ export function CodeTextRenderer({ content }) {
   const segments = content.split(/(```[\s\S]*?```)/g);
 
   return (
-    <div className="space-y-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-[15px]">
+    <div className="space-y-3 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 sm:text-[15px]">
       {segments.map((segment, segIdx) => {
         if (segment.startsWith('```') && segment.endsWith('```')) {
           const inner = segment.slice(3, -3);
@@ -43,10 +43,10 @@ export function CodeTextRenderer({ content }) {
           return (
             <div
               key={`code-${segIdx}`}
-              className="overflow-hidden rounded-xl border border-slate-200 bg-slate-900 text-slate-100 shadow-sm dark:border-slate-700/80"
+              className="overflow-hidden rounded-xl border border-zinc-200 bg-zinc-900 text-zinc-100 shadow-sm dark:border-zinc-700/80"
             >
               {lang && (
-                <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950/60 px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-950/60 px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
                   <span>{lang}</span>
                 </div>
               )}

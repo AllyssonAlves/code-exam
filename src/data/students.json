@@ -1,0 +1,44 @@
+{
+  "students": [
+    {
+      "id": "stu-1a-01",
+      "name": "Maria Clara Oliveira",
+      "email": "maria.oliveira@aluno.ce.gov.br",
+      "year": "1º Ano",
+      "className": "1º Ano A",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-1c-01",
+      "name": "João Pedro Santos",
+      "email": "joao.santos@aluno.ce.gov.br",
+      "year": "1º Ano",
+      "className": "1º Ano C",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-2a-01",
+      "name": "Lucas Gabriel Ferreira",
+      "email": "lucas.ferreira@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2º Ano A",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3a-01",
+      "name": "Ana Beatriz Costa",
+      "email": "ana.costa@aluno.ce.gov.br",
+      "year": "3º Ano",
+      "className": "3º Ano A",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    }
+  ]
+}

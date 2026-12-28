@@ -1,0 +1,105 @@
+import defaultCatalog from '../data/exams.json';
+import defaultStudentsData from '../data/students.json';
+import {
+  APP_CONFIG,
+  SUBMIT_WEBHOOK_URL,
+  TEACHER_DEFAULT_PASSWORD_HASH,
+} from '../config';
+
+function readJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJson(key, value) {
+  try {
+    if (value === null || value === undefined) {
+      localStorage.removeItem(key);
+      return;
+    }
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignora erros de cota
+  }
+}
+
+export function loadCatalog() {
+  const stored = readJson(APP_CONFIG.catalogStorageKey, null);
+  if (stored && Array.isArray(stored.years) && Array.isArray(stored.exams)) {
+    return stored;
+  }
+  return {
+    years: defaultCatalog.years ?? [],
+    exams: (defaultCatalog.exams ?? []).map((exam) => ({
+      published: true,
+      ...exam,
+    })),
+  };
+}
+
+export function saveCatalog(catalog) {
+  writeJson(APP_CONFIG.catalogStorageKey, catalog);
+}
+
+export function resetCatalogToDefault() {
+  writeJson(APP_CONFIG.catalogStorageKey, null);
+  return loadCatalog();
+}
+
+export function loadStudents() {
+  const stored = readJson(APP_CONFIG.studentsStorageKey, null);
+  if (Array.isArray(stored)) {
+    return stored;
+  }
+  return defaultStudentsData.students ?? [];
+}
+
+export function saveStudents(students) {
+  writeJson(APP_CONFIG.studentsStorageKey, students);
+}
+
+export function resetStudentsToDefault() {
+  writeJson(APP_CONFIG.studentsStorageKey, null);
+  return loadStudents();
+}
+
+export function loadSettings() {
+  const defaults = {
+    allowedEmailDomain: '',
+    webhookUrl: SUBMIT_WEBHOOK_URL,
+    teacherPasswordHash: TEACHER_DEFAULT_PASSWORD_HASH,
+  };
+  const stored = readJson(APP_CONFIG.settingsStorageKey, null);
+  return stored ? { ...defaults, ...stored } : defaults;
+}
+
+export function saveSettings(settings) {
+  writeJson(APP_CONFIG.settingsStorageKey, settings);
+}
+
+export function loadAuthenticatedStudent() {
+  return readJson(APP_CONFIG.studentAuthStorageKey, null);
+}
+
+export function saveAuthenticatedStudent(student) {
+  writeJson(APP_CONFIG.studentAuthStorageKey, student);
+}
+
+export function downloadJsonFile(filename, data) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], {
+    type: 'application/json;charset=utf-8',
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
