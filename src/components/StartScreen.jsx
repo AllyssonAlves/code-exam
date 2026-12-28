@@ -206,7 +206,7 @@ export function StartScreen({
               <span>Área do Professor</span>
             </button>
 
-            <ThemeToggle theme={theme} onToggleTheme={onToggleTheme} />
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           </div>
         </div>
       </header>
