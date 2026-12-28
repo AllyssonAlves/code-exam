@@ -16,12 +16,14 @@ export function TeacherDashboard({
   years,
   exams,
   students,
+  submissions = {},
   settings,
   onUpdateCatalog,
   onUpdateStudents,
   onUpdateSettings,
   onResetCatalog,
   onResetStudents,
+  onClearStudentSubmissions,
   onExit,
   theme,
   onToggleTheme,
@@ -103,7 +105,9 @@ export function TeacherDashboard({
           <StudentsTab
             years={years}
             students={students}
+            submissions={submissions}
             onUpdateStudents={onUpdateStudents}
+            onClearStudentSubmissions={onClearStudentSubmissions}
           />
         )}
 

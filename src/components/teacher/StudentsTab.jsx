@@ -7,6 +7,7 @@ import {
   KeyRound,
   Plus,
   RefreshCw,
+  RotateCcw,
   Search,
   Trash2,
   Upload,
@@ -19,7 +20,13 @@ import {
 import { generateReadablePassword, hashPassword } from '../../utils/crypto';
 import { downloadJsonFile } from '../../utils/store';
 
-export function StudentsTab({ years, students, onUpdateStudents }) {
+export function StudentsTab({
+  years,
+  students,
+  submissions = {},
+  onUpdateStudents,
+  onClearStudentSubmissions,
+}) {
   const [search, setSearch] = useState('');
   const [filterYear, setFilterYear] = useState('ALL');
   const [filterClass, setFilterClass] = useState('ALL');
@@ -456,13 +463,20 @@ export function StudentsTab({ years, students, onUpdateStudents }) {
               ) : (
                 filteredStudents.map((student) => {
                   const isActive = student.active !== false;
+                  const studentSubs = submissions[student.email.trim().toLowerCase()] ?? {};
+                  const completedCount = Object.keys(studentSubs).length;
                   return (
                     <tr
                       key={student.id}
                       className="transition hover:bg-zinc-50/70 dark:hover:bg-zinc-800/30"
                     >
                       <td className="px-4 py-3 font-medium text-zinc-900 dark:text-zinc-100">
-                        {student.name}
+                        <div>{student.name}</div>
+                        {completedCount > 0 && (
+                          <div className="mt-0.5 text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+                            {completedCount} {completedCount === 1 ? 'prova concluída' : 'provas concluídas'} neste navegador
+                          </div>
+                        )}
                       </td>
                       <td className="px-4 py-3 font-mono text-[11px] text-zinc-600 dark:text-zinc-400">
                         {student.email}
@@ -507,6 +521,24 @@ export function StudentsTab({ years, students, onUpdateStudents }) {
                           >
                             <Edit3 className="h-3.5 w-3.5" />
                           </button>
+                          {completedCount > 0 && onClearStudentSubmissions && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (
+                                  window.confirm(
+                                    `Limpar o histórico de provas concluídas de "${student.name}" neste navegador para liberar nova tentativa?`
+                                  )
+                                ) {
+                                  onClearStudentSubmissions(student.email);
+                                }
+                              }}
+                              title="Liberar nova tentativa"
+                              className="rounded-lg border border-zinc-200 p-1.5 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                            >
+                              <RotateCcw className="h-3.5 w-3.5 text-blue-500" />
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => handleToggleActive(student.id)}

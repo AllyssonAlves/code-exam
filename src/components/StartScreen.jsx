@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
+  CheckCircle2,
   Clock,
   Code2,
   ExternalLink,
@@ -20,11 +21,14 @@ import { PROJECTS_SITE } from '../config';
 import { verifyPassword } from '../utils/crypto';
 import { ThemeToggle } from './ThemeToggle';
 
+const ALL_SUBJECTS_KEY = '__ALL__';
+
 export function StartScreen({
   years,
   exams,
   students,
   settings,
+  studentSubmissions = {},
   authenticatedStudent,
   onStudentLogin,
   onStudentLogout,
@@ -39,10 +43,9 @@ export function StartScreen({
   const [loginError, setLoginError] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
-  const [selectedSubject, setSelectedSubject] = useState('');
+  const [selectedSubject, setSelectedSubject] = useState(ALL_SUBJECTS_KEY);
   const [selectedExamId, setSelectedExamId] = useState('');
 
-  // Garante que os dados do aluno logado reflitam edições recentes feitas no Painel do Professor
   const currentStudent = useMemo(() => {
     if (!authenticatedStudent) return null;
     const matched = students.find((s) => s.id === authenticatedStudent.id);
@@ -63,30 +66,56 @@ export function StartScreen({
     });
   }, [exams, currentStudent]);
 
-  // Disciplinas disponíveis para a turma do aluno
-  const availableSubjects = useMemo(() => {
+  // Todas as disciplinas configuradas para o Ano do aluno + eventuais disciplinas extras de provas
+  const subjectSummaries = useMemo(() => {
     if (!currentStudent) return [];
     const yearConfig = years.find((y) => y.id === currentStudent.year);
-    const subjectsWithExams = new Set(examsForStudent.map((e) => e.subject));
-    const ordered = (yearConfig?.subjects ?? []).filter((s) => subjectsWithExams.has(s));
+    const subjectNames = [...(yearConfig?.subjects ?? [])];
     for (const exam of examsForStudent) {
-      if (exam.subject && !ordered.includes(exam.subject)) {
-        ordered.push(exam.subject);
+      if (exam.subject && !subjectNames.includes(exam.subject)) {
+        subjectNames.push(exam.subject);
       }
     }
-    return ordered;
-  }, [years, currentStudent, examsForStudent]);
 
+    return subjectNames.map((name) => {
+      const subjectExams = examsForStudent.filter((e) => e.subject === name);
+      const completedCount = subjectExams.filter((e) => Boolean(studentSubmissions[e.id])).length;
+      const pendingCount = subjectExams.length - completedCount;
+      return {
+        name,
+        totalCount: subjectExams.length,
+        completedCount,
+        pendingCount,
+      };
+    });
+  }, [years, currentStudent, examsForStudent, studentSubmissions]);
+
+  const totalPendingCount = useMemo(
+    () => examsForStudent.filter((e) => !studentSubmissions[e.id]).length,
+    [examsForStudent, studentSubmissions]
+  );
+
+  const totalCompletedCount = examsForStudent.length - totalPendingCount;
+
+  // Ao trocar de aluno, volta para "Todas" para exibir todas as pendências logo no início
   useEffect(() => {
-    if (!availableSubjects.includes(selectedSubject)) {
-      setSelectedSubject(availableSubjects[0] ?? '');
-    }
-  }, [availableSubjects, selectedSubject]);
+    setSelectedSubject(ALL_SUBJECTS_KEY);
+  }, [currentStudent?.id]);
 
+  // Provas visíveis conforme disciplina selecionada, priorizando pendentes
   const filteredExams = useMemo(() => {
-    if (!selectedSubject) return examsForStudent;
-    return examsForStudent.filter((e) => e.subject === selectedSubject);
-  }, [examsForStudent, selectedSubject]);
+    const base =
+      selectedSubject === ALL_SUBJECTS_KEY
+        ? examsForStudent
+        : examsForStudent.filter((e) => e.subject === selectedSubject);
+
+    return [...base].sort((a, b) => {
+      const aDone = Boolean(studentSubmissions[a.id]);
+      const bDone = Boolean(studentSubmissions[b.id]);
+      if (aDone === bDone) return 0;
+      return aDone ? 1 : -1;
+    });
+  }, [examsForStudent, selectedSubject, studentSubmissions]);
 
   useEffect(() => {
     if (!filteredExams.some((e) => e.id === selectedExamId)) {
@@ -98,6 +127,8 @@ export function StartScreen({
     () => filteredExams.find((e) => e.id === selectedExamId) ?? null,
     [filteredExams, selectedExamId]
   );
+
+  const selectedSubmission = selectedExam ? studentSubmissions[selectedExam.id] ?? null : null;
 
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
@@ -186,25 +217,30 @@ export function StartScreen({
           </div>
 
           <div className="flex items-center gap-2">
-            <a
-              href={PROJECTS_SITE.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/80 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
-            >
-              <span className="hidden sm:inline">{PROJECTS_SITE.label}</span>
-              <span className="sm:hidden">Projetos</span>
-              <ExternalLink className="h-3 w-3 opacity-70" />
-            </a>
+            {/* Projetos e Área do Professor aparecem somente na tela de login */}
+            {!currentStudent && (
+              <>
+                <a
+                  href={PROJECTS_SITE.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/80 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                >
+                  <span className="hidden sm:inline">{PROJECTS_SITE.label}</span>
+                  <span className="sm:hidden">Projetos</span>
+                  <ExternalLink className="h-3 w-3 opacity-70" />
+                </a>
 
-            <button
-              type="button"
-              onClick={onOpenTeacherPanel}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/80 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
-            >
-              <Shield className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-              <span>Área do Professor</span>
-            </button>
+                <button
+                  type="button"
+                  onClick={onOpenTeacherPanel}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/80 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                >
+                  <Shield className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                  <span>Área do Professor</span>
+                </button>
+              </>
+            )}
 
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           </div>
@@ -304,7 +340,7 @@ export function StartScreen({
         ) : (
           /* PAINEL DO ALUNO AUTENTICADO */
           <div className="space-y-6 animate-fade-up">
-            {/* Barra de Identificação do Aluno Autenticado */}
+            {/* Barra de Identificação + Resumo de Pendências */}
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-zinc-200/80 bg-white px-5 py-4 shadow-2xs dark:border-zinc-800/90 dark:bg-zinc-900/60">
               <div className="flex items-center gap-3.5">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600/10 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
@@ -325,24 +361,48 @@ export function StartScreen({
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={onStudentLogout}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/80 px-3 py-1.5 text-xs font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span>Sair</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {examsForStudent.length > 0 && (
+                  <div
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium ${
+                      totalPendingCount > 0
+                        ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                        : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        totalPendingCount > 0 ? 'bg-amber-500' : 'bg-emerald-500'
+                      }`}
+                    />
+                    <span>
+                      {totalPendingCount > 0
+                        ? `${totalPendingCount} ${totalPendingCount === 1 ? 'prova pendente' : 'provas pendentes'}`
+                        : 'Tudo concluído'}
+                      {totalCompletedCount > 0 ? ` · ${totalCompletedCount} concluída(s)` : ''}
+                    </span>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={onStudentLogout}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/80 px-3 py-1.5 text-xs font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span>Sair</span>
+                </button>
+              </div>
             </div>
 
             {examsForStudent.length === 0 ? (
               <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-white p-12 text-center dark:border-zinc-800 dark:bg-zinc-900/40">
                 <BookOpen className="h-9 w-9 text-zinc-400" />
                 <h2 className="mt-3 text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                  Nenhuma prova liberada para {currentStudent.className}
+                  Nenhuma avaliação liberada para {currentStudent.className}
                 </h2>
                 <p className="mt-1 max-w-md text-sm text-zinc-500 dark:text-zinc-400">
-                  Quando o professor publicar uma avaliação para a sua turma, ela aparecerá automaticamente aqui.
+                  Quando o professor publicar provas para as disciplinas da sua turma, elas aparecerão aqui com o status de pendência.
                 </p>
               </div>
             ) : (
@@ -354,19 +414,60 @@ export function StartScreen({
                       Disciplinas ({currentStudent.year})
                     </h2>
                     <div className="mt-2.5 flex flex-wrap gap-2">
-                      {availableSubjects.map((subj) => {
-                        const isActive = subj === selectedSubject;
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSubject(ALL_SUBJECTS_KEY)}
+                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-all ${
+                          selectedSubject === ALL_SUBJECTS_KEY
+                            ? 'border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900'
+                            : 'border-zinc-200/80 bg-white text-zinc-700 hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300 dark:hover:border-zinc-700'
+                        }`}
+                      >
+                        <span>Todas</span>
+                        {totalPendingCount > 0 && (
+                          <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-300">
+                            {totalPendingCount}
+                          </span>
+                        )}
+                      </button>
+
+                      {subjectSummaries.map((subj) => {
+                        const isActive = subj.name === selectedSubject;
+                        const hasPending = subj.pendingCount > 0;
+                        const allDone = subj.totalCount > 0 && subj.pendingCount === 0;
+                        const noExamsYet = subj.totalCount === 0;
+
                         return (
                           <button
-                            key={subj}
+                            key={subj.name}
                             type="button"
-                            onClick={() => setSelectedSubject(subj)}
-                            className={`rounded-xl border px-3.5 py-2 text-xs font-medium transition-all ${isActive
-                              ? 'border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900'
-                              : 'border-zinc-200/80 bg-white text-zinc-700 hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300 dark:hover:border-zinc-700'
-                              }`}
+                            onClick={() => setSelectedSubject(subj.name)}
+                            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-all ${
+                              isActive
+                                ? 'border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900'
+                                : noExamsYet
+                                  ? 'border-zinc-200/60 bg-zinc-100/60 text-zinc-400 hover:border-zinc-300 dark:border-zinc-800/60 dark:bg-zinc-900/30 dark:text-zinc-500'
+                                  : 'border-zinc-200/80 bg-white text-zinc-700 hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300 dark:hover:border-zinc-700'
+                            }`}
                           >
-                            {subj}
+                            <span>{subj.name}</span>
+                            {hasPending && (
+                              <span
+                                className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                                  isActive
+                                    ? 'bg-amber-400/25 text-amber-200 dark:bg-amber-500/20 dark:text-amber-700'
+                                    : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                }`}
+                              >
+                                {subj.pendingCount} pendente
+                              </span>
+                            )}
+                            {allDone && (
+                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                            )}
+                            {noExamsYet && (
+                              <span className="text-[10px] opacity-75">· Em breve</span>
+                            )}
                           </button>
                         );
                       })}
@@ -375,52 +476,94 @@ export function StartScreen({
 
                   <div>
                     <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                      Avaliações Disponíveis ({currentStudent.className})
+                      Avaliações ({currentStudent.className})
                     </h2>
-                    <div className="mt-2.5 space-y-2.5">
-                      {filteredExams.map((exam) => {
-                        const isSelected = exam.id === selectedExam?.id;
-                        return (
-                          <button
-                            key={exam.id}
-                            type="button"
-                            onClick={() => setSelectedExamId(exam.id)}
-                            className={`w-full rounded-2xl border p-4 text-left transition-all ${isSelected
-                              ? 'border-blue-600 bg-white ring-1 ring-blue-600 dark:border-blue-500 dark:bg-zinc-900 dark:ring-blue-500'
-                              : 'border-zinc-200/80 bg-white/70 hover:border-zinc-300 dark:border-zinc-800/80 dark:bg-zinc-900/40 dark:hover:border-zinc-700'
+
+                    {filteredExams.length === 0 ? (
+                      <div className="mt-2.5 rounded-2xl border border-dashed border-zinc-200 bg-white/70 p-6 text-center text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/40 dark:text-zinc-400">
+                        Nenhuma avaliação liberada ainda para a disciplina{' '}
+                        <strong>{selectedSubject}</strong>.
+                      </div>
+                    ) : (
+                      <div className="mt-2.5 space-y-2.5">
+                        {filteredExams.map((exam) => {
+                          const isSelected = exam.id === selectedExam?.id;
+                          const submission = studentSubmissions[exam.id] ?? null;
+                          const isDone = Boolean(submission);
+
+                          return (
+                            <button
+                              key={exam.id}
+                              type="button"
+                              onClick={() => setSelectedExamId(exam.id)}
+                              className={`w-full rounded-2xl border p-4 text-left transition-all ${
+                                isSelected
+                                  ? 'border-blue-600 bg-white ring-1 ring-blue-600 dark:border-blue-500 dark:bg-zinc-900 dark:ring-blue-500'
+                                  : 'border-zinc-200/80 bg-white/70 hover:border-zinc-300 dark:border-zinc-800/80 dark:bg-zinc-900/40 dark:hover:border-zinc-700'
                               }`}
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                {exam.title}
-                              </span>
-                              <span className="shrink-0 rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
-                                {exam.durationMinutes}m
-                              </span>
-                            </div>
-                            {exam.subtitle && (
-                              <p className="mt-1 line-clamp-2 text-xs text-zinc-500 dark:text-zinc-400">
-                                {exam.subtitle}
-                              </p>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
+                            >
+                              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                                  {exam.subject}
+                                </span>
+                                {isDone ? (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
+                                    <CheckCircle2 className="h-3 w-3" />
+                                    Concluída · {Number(submission.grade10 ?? 0).toFixed(1)}
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                                    Pendente
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                  {exam.title}
+                                </span>
+                                <span className="shrink-0 rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+                                  {exam.durationMinutes}m
+                                </span>
+                              </div>
+                              {exam.subtitle && (
+                                <p className="mt-1 line-clamp-2 text-xs text-zinc-500 dark:text-zinc-400">
+                                  {exam.subtitle}
+                                </p>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 {/* Coluna Direita: Resumo da Prova Selecionada */}
-                {selectedExam && (
+                {selectedExam ? (
                   <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-2xs dark:border-zinc-800/90 dark:bg-zinc-900/60 lg:col-span-7">
                     <div className="border-b border-zinc-200/80 pb-5 dark:border-zinc-800/80">
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium">
-                        <span className="rounded-md bg-blue-500/10 px-2 py-0.5 text-blue-600 dark:text-blue-400">
-                          {selectedExam.year}
-                        </span>
-                        <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                          {selectedExam.subject}
-                        </span>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="rounded-md bg-blue-500/10 px-2 py-0.5 text-blue-600 dark:text-blue-400">
+                            {selectedExam.year}
+                          </span>
+                          <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                            {selectedExam.subject}
+                          </span>
+                        </div>
+                        {selectedSubmission ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            Concluída
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                            Pendente para realizar
+                          </span>
+                        )}
                       </div>
                       <h2 className="mt-2.5 text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
                         {selectedExam.title}
@@ -488,24 +631,51 @@ export function StartScreen({
                       </ul>
                     </div>
 
-                    <div className="mt-7 border-t border-zinc-200/80 pt-5 dark:border-zinc-800/80">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onStartExam({
-                            studentName: currentStudent.name,
-                            studentEmail: currentStudent.email,
-                            studentYear: currentStudent.year,
-                            studentClass: currentStudent.className,
-                            exam: selectedExam,
-                          })
-                        }
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
-                      >
-                        <Play className="h-4 w-4 fill-current" />
-                        <span>Iniciar Avaliação</span>
-                      </button>
-                    </div>
+                    {selectedSubmission ? (
+                      <div className="mt-7 space-y-3 border-t border-zinc-200/80 pt-5 dark:border-zinc-800/80">
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs">
+                          <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300">
+                            <CheckCircle2 className="h-4 w-4 shrink-0" />
+                            <span>
+                              Você já concluiu esta avaliação em{' '}
+                              <strong>
+                                {new Date(selectedSubmission.submittedAt).toLocaleString('pt-BR')}
+                              </strong>
+                              .
+                            </span>
+                          </div>
+                          <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300">
+                            Nota: {Number(selectedSubmission.grade10 ?? 0).toFixed(1)} / 10.0
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="mt-7 border-t border-zinc-200/80 pt-5 dark:border-zinc-800/80">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onStartExam({
+                              studentName: currentStudent.name,
+                              studentEmail: currentStudent.email,
+                              studentYear: currentStudent.year,
+                              studentClass: currentStudent.className,
+                              exam: selectedExam,
+                            })
+                          }
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+                        >
+                          <Play className="h-4 w-4 fill-current" />
+                          <span>Iniciar Avaliação</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center dark:border-zinc-800 dark:bg-zinc-900/40 lg:col-span-7">
+                    <BookOpen className="h-8 w-8 text-zinc-400" />
+                    <p className="mt-2.5 text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                      Selecione outra disciplina ou clique em &quot;Todas&quot; para ver suas avaliações pendentes.
+                    </p>
                   </div>
                 )}
               </div>

@@ -4,13 +4,18 @@
       "id": "1º Ano",
       "label": "1º Ano",
       "classes": ["1º Ano A", "1º Ano B", "1º Ano C"],
-      "subjects": ["Lógica de Programação", "Fundamentos de TI"]
+      "subjects": ["Informática Básica", "Lógica de Programação"]
     },
     {
       "id": "2º Ano",
       "label": "2º Ano",
       "classes": ["2º Ano A", "2º Ano B", "2º Ano C"],
-      "subjects": ["Estruturas de Dados em Python", "Banco de Dados"]
+      "subjects": [
+        "Programação Web",
+        "Análise e Projeto de Sistemas",
+        "Banco de Dados",
+        "Design de Interfaces e Usabilidade"
+      ]
     },
     {
       "id": "3º Ano",
@@ -165,14 +170,15 @@
     {
       "id": "avaliacao-01-fundamentos-ti",
       "year": "1º Ano",
-      "subject": "Fundamentos de TI",
-      "allowedClasses": ["1º Ano C"],
-      "title": "Avaliação 01 – Arquitetura e Sistemas",
+      "subject": "Informática Básica",
+      "allowedClasses": ["1º Ano A", "1º Ano B", "1º Ano C"],
+      "published": true,
+      "title": "Avaliação 01 – Informática Básica e Sistemas",
       "subtitle": "Representação binária, hardware, memória e sistemas operacionais.",
       "durationMinutes": 30,
       "blockPaste": true,
       "instructions": [
-        "Esta avaliação é exclusiva para a turma 1º Ano C.",
+        "Avaliação de Informática Básica para as turmas do 1º Ano.",
         "Leia atentamente cada questão antes de marcar a alternativa.",
         "Seu progresso é salvo automaticamente no navegador."
       ],
@@ -224,9 +230,10 @@
     {
       "id": "avaliacao-01-estruturas-python",
       "year": "2º Ano",
-      "subject": "Estruturas de Dados em Python",
+      "subject": "Programação Web",
       "allowedClasses": ["2º Ano A", "2º Ano B", "2º Ano C"],
-      "title": "Avaliação 01 – Listas, Strings e Dicionários",
+      "published": true,
+      "title": "Avaliação 01 – Lógica Web e Python",
       "subtitle": "Manipulação de coleções, fatiamento e processamento de texto em Python.",
       "durationMinutes": 45,
       "blockPaste": true,
@@ -369,6 +376,7 @@
       "year": "3º Ano",
       "subject": "Algoritmos e Complexidade",
       "allowedClasses": ["3º Ano A", "3º Ano B", "3º Ano C"],
+      "published": false,
       "title": "Avaliação 01 – Recursividade, Big-O e Filtragem",
       "subtitle": "Análise assintótica, recursão e manipulação eficiente de listas em Python.",
       "durationMinutes": 50,
@@ -453,6 +461,7 @@
       "year": "3º Ano",
       "subject": "Desenvolvimento Web e APIs",
       "allowedClasses": ["3º Ano A", "3º Ano B"],
+      "published": false,
       "title": "Avaliação 01 – HTTP, REST APIs e Git",
       "subtitle": "Protocolo HTTP, códigos de status, JSON e versionamento com Git.",
       "durationMinutes": 35,

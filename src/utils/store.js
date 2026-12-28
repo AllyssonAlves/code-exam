@@ -90,6 +90,36 @@ export function saveAuthenticatedStudent(student) {
   writeJson(APP_CONFIG.studentAuthStorageKey, student);
 }
 
+export function loadSubmissions() {
+  const stored = readJson(APP_CONFIG.submissionsStorageKey, null);
+  return stored && typeof stored === 'object' ? stored : {};
+}
+
+export function saveStudentSubmission(studentEmail, examId, submissionSummary) {
+  const emailKey = (studentEmail ?? '').trim().toLowerCase();
+  if (!emailKey || !examId) return loadSubmissions();
+  const current = loadSubmissions();
+  const next = {
+    ...current,
+    [emailKey]: {
+      ...(current[emailKey] ?? {}),
+      [examId]: submissionSummary,
+    },
+  };
+  writeJson(APP_CONFIG.submissionsStorageKey, next);
+  return next;
+}
+
+export function clearStudentSubmissions(studentEmail) {
+  const emailKey = (studentEmail ?? '').trim().toLowerCase();
+  const current = loadSubmissions();
+  if (!emailKey || !current[emailKey]) return current;
+  const next = { ...current };
+  delete next[emailKey];
+  writeJson(APP_CONFIG.submissionsStorageKey, next);
+  return next;
+}
+
 export function downloadJsonFile(filename, data) {
   const blob = new Blob([JSON.stringify(data, null, 2)], {
     type: 'application/json;charset=utf-8',

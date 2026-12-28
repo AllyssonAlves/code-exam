@@ -7,12 +7,11 @@ import {
   CloudUpload,
   Code2,
   Download,
-  ExternalLink,
   Loader2,
   RotateCcw,
   XCircle,
 } from 'lucide-react';
-import { PROJECTS_SITE, SUBMIT_WEBHOOK_URL } from '../config';
+import { SUBMIT_WEBHOOK_URL } from '../config';
 import { formatDuration } from '../utils/scoring';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -252,26 +251,14 @@ export function ResultScreen({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              <a
-                href={PROJECTS_SITE.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
-              >
-                <span>{PROJECTS_SITE.label}</span>
-                <ExternalLink className="h-3.5 w-3.5 opacity-70" />
-              </a>
-
-              <button
-                type="button"
-                onClick={onRestart}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-4 py-2.5 text-xs font-medium text-zinc-600 transition hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Voltar ao Início
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={onRestart}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-4 py-2.5 text-xs font-medium text-zinc-600 transition hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Voltar ao Início
+            </button>
           </div>
 
           {targetWebhook && submitMessage && (

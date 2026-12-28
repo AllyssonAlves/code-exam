@@ -28,5 +28,6 @@ export const APP_CONFIG = {
   studentsStorageKey: 'codeexam_students_v1',
   settingsStorageKey: 'codeexam_settings_v1',
   studentAuthStorageKey: 'codeexam_student_auth_v1',
+  submissionsStorageKey: 'codeexam_submissions_v1',
   pyodideIndexUrl: 'https://cdn.jsdelivr.net/pyodide/v0.27.5/full/',
 };

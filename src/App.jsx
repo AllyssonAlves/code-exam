@@ -13,15 +13,18 @@ import {
   saveTheme,
 } from './utils/storage';
 import {
+  clearStudentSubmissions,
   loadAuthenticatedStudent,
   loadCatalog,
   loadSettings,
   loadStudents,
+  loadSubmissions,
   resetCatalogToDefault,
   resetStudentsToDefault,
   saveAuthenticatedStudent,
   saveCatalog,
   saveSettings,
+  saveStudentSubmission,
   saveStudents,
 } from './utils/store';
 import { runPythonTests } from './utils/pyodideRunner';
@@ -30,6 +33,7 @@ export function App() {
   const [catalog, setCatalog] = useState(() => loadCatalog());
   const [students, setStudents] = useState(() => loadStudents());
   const [settings, setSettings] = useState(() => loadSettings());
+  const [submissions, setSubmissions] = useState(() => loadSubmissions());
   const [authenticatedStudent, setAuthenticatedStudent] = useState(() =>
     loadAuthenticatedStudent()
   );
@@ -118,6 +122,25 @@ export function App() {
           ? totalDurationSeconds
           : Math.min(totalDurationSeconds, rawSpent);
 
+        const resultSummary = calculateExamResult({
+          exam: activeExam,
+          answers: session.answers ?? {},
+          codeTestResults: updatedTestResults,
+        });
+
+        if (session.studentEmail) {
+          const nextSubs = saveStudentSubmission(session.studentEmail, activeExam.id, {
+            submittedAt: new Date(finishedAtMs).toISOString(),
+            grade10: resultSummary.grade10,
+            percentage: resultSummary.percentage,
+            earnedPoints: resultSummary.earnedPoints,
+            totalPoints: resultSummary.totalPoints,
+            timeSpentSeconds,
+            autoFinished,
+          });
+          setSubmissions(nextSubs);
+        }
+
         setSession((prev) => {
           if (!prev) return prev;
           return {
@@ -189,6 +212,11 @@ export function App() {
   const handleResetStudents = () => {
     const restored = resetStudentsToDefault();
     setStudents(restored);
+  };
+
+  const handleClearStudentSubmissions = (studentEmail) => {
+    const nextSubs = clearStudentSubmissions(studentEmail);
+    setSubmissions(nextSubs);
   };
 
   const handleStartExam = ({
@@ -323,18 +351,24 @@ export function App() {
         years={years}
         exams={exams}
         students={students}
+        submissions={submissions}
         settings={settings}
         onUpdateCatalog={handleUpdateCatalog}
         onUpdateStudents={handleUpdateStudents}
         onUpdateSettings={handleUpdateSettings}
         onResetCatalog={handleResetCatalog}
         onResetStudents={handleResetStudents}
+        onClearStudentSubmissions={handleClearStudentSubmissions}
         onExit={() => setTeacherMode(false)}
         theme={theme}
         onToggleTheme={handleToggleTheme}
       />
     );
   }
+
+  const activeStudentSubmissions = authenticatedStudent?.email
+    ? submissions[authenticatedStudent.email.trim().toLowerCase()] ?? {}
+    : {};
 
   return (
     <>
@@ -343,6 +377,7 @@ export function App() {
         exams={exams}
         students={students}
         settings={settings}
+        studentSubmissions={activeStudentSubmissions}
         authenticatedStudent={authenticatedStudent}
         onStudentLogin={handleStudentLogin}
         onStudentLogout={handleStudentLogout}
