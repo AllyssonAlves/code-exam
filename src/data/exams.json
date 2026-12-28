@@ -1,0 +1,143 @@
+{
+  "exams": [
+    {
+      "id": "avaliacao-01-logica-python",
+      "title": "Avaliação 01 – Lógica e Python",
+      "subtitle": "Fundamentos de algoritmos, estruturas de repetição, tipos de dados e funções em Python.",
+      "durationMinutes": 45,
+      "blockPaste": true,
+      "instructions": [
+        "Leia atentamente cada enunciado antes de responder.",
+        "Nas questões de múltipla escolha, selecione apenas uma alternativa (A, B, C ou D).",
+        "Nas questões de programação em Python, mantenha o nome e os parâmetros da função inicial fornecida.",
+        "Você pode usar 'Executar Código' para testar livremente no console e 'Rodar Testes' para validar os casos de teste.",
+        "Seu progresso é salvo automaticamente no navegador. Evite trocar de aba ou janela durante a avaliação.",
+        "A opção de colar texto no editor de código está desativada para esta avaliação."
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "multiple_choice",
+          "title": "Tipos de Dados e Operadores em Python",
+          "points": 2,
+          "prompt": "Considere o trecho de código Python abaixo:\n\n```python\na = \"10\"\nb = 5\nresultado = a * 2 + str(b)\nprint(resultado, type(resultado).__name__)\n```\n\nQual será a saída exata exibida no console?",
+          "options": [
+            { "id": "A", "text": "205 str" },
+            { "id": "B", "text": "10105 str" },
+            { "id": "C", "text": "25 int" },
+            { "id": "D", "text": "TypeError: can't multiply sequence by non-int" }
+          ],
+          "correctOption": "B"
+        },
+        {
+          "id": "q2",
+          "type": "multiple_choice",
+          "title": "Estruturas de Repetição e Acumulador",
+          "points": 2,
+          "prompt": "Analise o algoritmo a seguir escrito em Python:\n\n```python\ntotal = 0\nfor i in range(1, 6):\n    if i % 2 == 1:\n        total += i\nprint(total)\n```\n\nAo final da execução do laço `for`, qual valor será impresso?",
+          "options": [
+            { "id": "A", "text": "6" },
+            { "id": "B", "text": "9" },
+            { "id": "C", "text": "15" },
+            { "id": "D", "text": "10" }
+          ],
+          "correctOption": "B"
+        },
+        {
+          "id": "q3",
+          "type": "multiple_choice",
+          "title": "Lógica Condicional e Curto-Circuito",
+          "points": 2,
+          "prompt": "Observe a função abaixo:\n\n```python\ndef classificar(nota, frequencia):\n    if nota >= 7.0 and frequencia >= 75:\n        return \"Aprovado\"\n    elif nota >= 5.0 and frequencia >= 75:\n        return \"Recuperação\"\n    else:\n        return \"Reprovado\"\n```\n\nQual será o retorno da chamada `classificar(8.5, 70)`?",
+          "options": [
+            { "id": "A", "text": "\"Aprovado\"" },
+            { "id": "B", "text": "\"Recuperação\"" },
+            { "id": "C", "text": "\"Reprovado\"" },
+            { "id": "D", "text": "None" }
+          ],
+          "correctOption": "C"
+        },
+        {
+          "id": "q4",
+          "type": "coding",
+          "title": "Soma dos Números Pares",
+          "points": 2,
+          "language": "python",
+          "functionName": "soma_pares",
+          "prompt": "Implemente a função `soma_pares(numeros)` que recebe uma lista de números inteiros e retorna a soma apenas dos números **pares** contidos nela.\n\n**Regras:**\n- Caso a lista esteja vazia ou não possua nenhum número par, a função deve retornar `0`.\n- Números pares negativos (como `-4`) também são pares (`n % 2 == 0`) e devem ser considerados na soma.\n- A função deve **retornar** o valor inteiro (não apenas imprimir com `print`).",
+          "starterCode": "def soma_pares(numeros):\n    # Escreva sua solução abaixo\n    total = 0\n    for n in numeros:\n        pass\n    return total\n\n# Teste rápido opcional (não afeta os testes automatizados):\nprint(soma_pares([1, 2, 3, 4, 5, 6]))\n",
+          "testCases": [
+            {
+              "id": "q4-t1",
+              "description": "Lista mista de pares e ímpares",
+              "args": [[1, 2, 3, 4, 5, 6]],
+              "expected": 12,
+              "hidden": false
+            },
+            {
+              "id": "q4-t2",
+              "description": "Lista apenas com números ímpares",
+              "args": [[1, 3, 5, 7]],
+              "expected": 0,
+              "hidden": false
+            },
+            {
+              "id": "q4-t3",
+              "description": "Lista vazia",
+              "args": [[]],
+              "expected": 0,
+              "hidden": true
+            },
+            {
+              "id": "q4-t4",
+              "description": "Lista com negativos e zero",
+              "args": [[-4, -3, 0, 7, 8]],
+              "expected": 4,
+              "hidden": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "coding",
+          "title": "Verificação de Palíndromo",
+          "points": 2,
+          "language": "python",
+          "functionName": "eh_palindromo",
+          "prompt": "Implemente a função `eh_palindromo(texto)` que recebe uma `string` e retorna `True` se ela for um palíndromo, ou `False` caso contrário.\n\n**Regras:**\n- Um palíndromo é uma palavra ou frase que pode ser lida igualmente de trás para frente.\n- Sua função deve **ignorar espaços em branco** e **diferenças entre maiúsculas e minúsculas**.\n- Exemplo: `\"Ame a ema\"` normalizada fica `\"ameaema\"`, portanto é um palíndromo (`True`).",
+          "starterCode": "def eh_palindromo(texto):\n    # Normalize removendo espaços e convertendo para minúsculas\n    pass\n\n# Teste rápido opcional:\nprint(eh_palindromo(\"arara\"))\nprint(eh_palindromo(\"python\"))\n",
+          "testCases": [
+            {
+              "id": "q5-t1",
+              "description": "Palavra simples palíndroma",
+              "args": ["arara"],
+              "expected": true,
+              "hidden": false
+            },
+            {
+              "id": "q5-t2",
+              "description": "Palavra que não é palíndromo",
+              "args": ["python"],
+              "expected": false,
+              "hidden": false
+            },
+            {
+              "id": "q5-t3",
+              "description": "Frase palíndroma com espaços e maiúsculas",
+              "args": ["Ame a ema"],
+              "expected": true,
+              "hidden": true
+            },
+            {
+              "id": "q5-t4",
+              "description": "Palavra com maiúscula que não é palíndromo",
+              "args": ["Algoritmo"],
+              "expected": false,
+              "hidden": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
