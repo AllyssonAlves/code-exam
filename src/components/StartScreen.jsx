@@ -218,7 +218,7 @@ export function StartScreen({
           <div className="mx-auto w-full max-w-md animate-fade-up">
             <div className="mb-8 text-center">
               <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-                Prova Base Técnica - Prof.Allysson Alves
+                Prova Base Técnica
               </h1>
               <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
                 Use seu e-mail institucional e a senha gerada pelo professor para acessar suas provas.
@@ -362,8 +362,8 @@ export function StartScreen({
                             type="button"
                             onClick={() => setSelectedSubject(subj)}
                             className={`rounded-xl border px-3.5 py-2 text-xs font-medium transition-all ${isActive
-                                ? 'border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900'
-                                : 'border-zinc-200/80 bg-white text-zinc-700 hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300 dark:hover:border-zinc-700'
+                              ? 'border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900'
+                              : 'border-zinc-200/80 bg-white text-zinc-700 hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300 dark:hover:border-zinc-700'
                               }`}
                           >
                             {subj}
@@ -386,8 +386,8 @@ export function StartScreen({
                             type="button"
                             onClick={() => setSelectedExamId(exam.id)}
                             className={`w-full rounded-2xl border p-4 text-left transition-all ${isSelected
-                                ? 'border-blue-600 bg-white ring-1 ring-blue-600 dark:border-blue-500 dark:bg-zinc-900 dark:ring-blue-500'
-                                : 'border-zinc-200/80 bg-white/70 hover:border-zinc-300 dark:border-zinc-800/80 dark:bg-zinc-900/40 dark:hover:border-zinc-700'
+                              ? 'border-blue-600 bg-white ring-1 ring-blue-600 dark:border-blue-500 dark:bg-zinc-900 dark:ring-blue-500'
+                              : 'border-zinc-200/80 bg-white/70 hover:border-zinc-300 dark:border-zinc-800/80 dark:bg-zinc-900/40 dark:hover:border-zinc-700'
                               }`}
                           >
                             <div className="flex items-center justify-between gap-2">
