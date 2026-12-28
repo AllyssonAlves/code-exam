@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Eye, EyeOff, Lock, Shield, X } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, Shield, X } from 'lucide-react';
 import { verifyPassword } from '../../utils/crypto';
 
-export function TeacherLoginModal({ expectedHash, onSuccess, onClose }) {
+export function TeacherLoginModal({ expectedEmail, expectedHash, onSuccess, onClose }) {
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -10,16 +11,25 @@ export function TeacherLoginModal({ expectedHash, onSuccess, onClose }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedExpected = (expectedEmail ?? '').trim().toLowerCase();
+
+    if (!normalizedEmail || !normalizedEmail.includes('@')) {
+      setError('Informe o e-mail institucional do professor.');
+      return;
+    }
     if (!password) {
       setError('Digite a senha do professor.');
       return;
     }
+
     setIsChecking(true);
     setError('');
     try {
-      const ok = await verifyPassword(password, expectedHash);
-      if (!ok) {
-        setError('Senha inválida.');
+      const emailOk = normalizedEmail === normalizedExpected;
+      const passOk = await verifyPassword(password, expectedHash);
+      if (!emailOk || !passOk) {
+        setError('E-mail institucional ou senha inválidos.');
         return;
       }
       onSuccess();
@@ -41,7 +51,7 @@ export function TeacherLoginModal({ expectedHash, onSuccess, onClose }) {
                 Área do Professor
               </h2>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Gestão de provas, alunos e senhas
+                Acesso restrito ao docente
               </p>
             </div>
           </div>
@@ -57,20 +67,42 @@ export function TeacherLoginModal({ expectedHash, onSuccess, onClose }) {
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
             <label
+              htmlFor="teacherEmail"
+              className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+            >
+              E-mail institucional
+            </label>
+            <div className="relative">
+              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+              <input
+                id="teacherEmail"
+                type="email"
+                autoFocus
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="allyson.carvalho@prof.ce.gov.br"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50/70 py-2.5 pl-9 pr-3 text-sm text-zinc-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/15 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label
               htmlFor="teacherPass"
               className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
             >
-              Senha do professor
+              Senha
             </label>
             <div className="relative">
               <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
               <input
                 id="teacherPass"
                 type={showPassword ? 'text' : 'password'}
-                autoFocus
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Digite a senha de acesso"
+                placeholder="Digite sua senha"
                 className="w-full rounded-xl border border-zinc-200 bg-zinc-50/70 py-2.5 pl-9 pr-10 text-sm text-zinc-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/15 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
               />
               <button

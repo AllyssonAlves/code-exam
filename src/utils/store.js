@@ -3,6 +3,7 @@ import defaultStudentsData from '../data/students.json';
 import {
   APP_CONFIG,
   SUBMIT_WEBHOOK_URL,
+  TEACHER_DEFAULT_EMAIL,
   TEACHER_DEFAULT_PASSWORD_HASH,
 } from '../config';
 
@@ -72,6 +73,7 @@ export function loadSettings() {
   const defaults = {
     allowedEmailDomain: '',
     webhookUrl: SUBMIT_WEBHOOK_URL,
+    teacherEmail: TEACHER_DEFAULT_EMAIL,
     teacherPasswordHash: TEACHER_DEFAULT_PASSWORD_HASH,
   };
   const stored = readJson(APP_CONFIG.settingsStorageKey, null);

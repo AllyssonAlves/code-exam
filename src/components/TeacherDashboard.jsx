@@ -4,9 +4,11 @@ import {
   BookOpen,
   Code2,
   Info,
+  KeyRound,
   Settings,
   Users,
 } from 'lucide-react';
+import { TEACHER_DEFAULT_PASSWORD_HASH } from '../config';
 import { ThemeToggle } from './ThemeToggle';
 import { StudentsTab } from './teacher/StudentsTab';
 import { ExamsTab } from './teacher/ExamsTab';
@@ -50,7 +52,7 @@ export function TeacherDashboard({
                 Painel do Professor
               </h1>
               <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                Gestão de alunos, acessos, provas e turmas
+                {settings.teacherEmail} · Gestão de alunos, acessos, provas e turmas
               </p>
             </div>
           </div>
@@ -70,6 +72,25 @@ export function TeacherDashboard({
       </header>
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
+        {/* Alerta imediato para resetar a senha padrão */}
+        {settings.teacherPasswordHash === TEACHER_DEFAULT_PASSWORD_HASH && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:text-amber-300">
+            <div className="flex items-center gap-2">
+              <KeyRound className="h-4 w-4 shrink-0" />
+              <span>
+                Você está usando a <strong>senha padrão</strong>. Recomendamos redefini-la para proteger a Área do Professor.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('settings')}
+              className="rounded-lg bg-amber-600 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-amber-500"
+            >
+              Redefinir Senha Agora
+            </button>
+          </div>
+        )}
+
         {/* Aviso transparente sobre funcionamento estático no GitHub Pages */}
         <div className="flex items-start gap-2.5 rounded-2xl border border-blue-500/20 bg-blue-500/[0.06] px-4 py-3 text-xs text-blue-800 dark:text-blue-300">
           <Info className="mt-0.5 h-4 w-4 shrink-0" />

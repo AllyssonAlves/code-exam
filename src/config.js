@@ -13,10 +13,13 @@ export const PROJECTS_SITE = {
 };
 
 /**
- * Hash SHA-256 da senha padrão do Painel do Professor.
- * Senha inicial de demonstração: "prof@codeexam"
- * Recomenda-se alterar pelo Painel do Professor (Configurações) ou atualizar o hash abaixo antes de publicar.
+ * Credenciais iniciais do Painel do Professor.
+ * E-mail institucional padrão: "allyson.carvalho@prof.ce.gov.br"
+ * Senha inicial padrão: "prof@codeexam"
+ * Após o primeiro acesso, redefina a senha em Painel do Professor -> Turmas & Configurações
+ * (ou substitua o hash SHA-256 abaixo antes de publicar).
  */
+export const TEACHER_DEFAULT_EMAIL = 'allyson.carvalho@prof.ce.gov.br';
 export const TEACHER_DEFAULT_PASSWORD_HASH =
   '8f1e10198337434ed96d11b310335cf5bd044b0f6f6f092f66f7aac6154ba040';
 

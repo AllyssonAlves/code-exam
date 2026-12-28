@@ -389,6 +389,7 @@ export function App() {
 
       {teacherModalOpen && (
         <TeacherLoginModal
+          expectedEmail={settings.teacherEmail}
           expectedHash={settings.teacherPasswordHash}
           onSuccess={() => {
             setTeacherModalOpen(false);

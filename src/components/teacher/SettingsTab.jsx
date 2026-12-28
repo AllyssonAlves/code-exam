@@ -15,10 +15,13 @@ export function SettingsTab({
   const [webhookUrl, setWebhookUrl] = useState(settings.webhookUrl ?? '');
   const [savedBanner, setSavedBanner] = useState('');
 
-  // Alterar senha do professor
+  // Alterar e-mail / senha do professor
+  const [teacherEmailInput, setTeacherEmailInput] = useState(
+    settings.teacherEmail ?? 'allyson.carvalho@prof.ce.gov.br'
+  );
   const [currentPass, setCurrentPass] = useState('');
   const [newPass, setNewPass] = useState('');
-  const [passMsg, setPassMsg] = useState({ tone: '', text: '' });
+  const [passMsg, setPassMsg] = useState({ tone: '', text: '', hash: '' });
 
   // Adicionar turma / disciplina por série
   const [newClassInputs, setNewClassInputs] = useState({});
@@ -37,20 +40,37 @@ export function SettingsTab({
 
   const handleChangeTeacherPass = async (e) => {
     e.preventDefault();
+    const normalizedEmail = teacherEmailInput.trim().toLowerCase();
+    if (!normalizedEmail || !normalizedEmail.includes('@')) {
+      setPassMsg({ tone: 'error', text: 'Informe um e-mail institucional válido.', hash: '' });
+      return;
+    }
+
     const ok = await verifyPassword(currentPass, settings.teacherPasswordHash);
     if (!ok) {
-      setPassMsg({ tone: 'error', text: 'Senha atual incorreta.' });
+      setPassMsg({ tone: 'error', text: 'Senha atual incorreta.', hash: '' });
       return;
     }
-    if (newPass.trim().length < 6) {
-      setPassMsg({ tone: 'error', text: 'A nova senha deve ter ao menos 6 caracteres.' });
+
+    const trimmedNew = newPass.trim();
+    if (trimmedNew.length < 6) {
+      setPassMsg({ tone: 'error', text: 'A nova senha deve ter ao menos 6 caracteres.', hash: '' });
       return;
     }
-    const nextHash = await hashPassword(newPass.trim());
-    onUpdateSettings({ ...settings, teacherPasswordHash: nextHash });
+
+    const nextHash = await hashPassword(trimmedNew);
+    onUpdateSettings({
+      ...settings,
+      teacherEmail: normalizedEmail,
+      teacherPasswordHash: nextHash,
+    });
     setCurrentPass('');
     setNewPass('');
-    setPassMsg({ tone: 'success', text: 'Senha do Painel do Professor atualizada.' });
+    setPassMsg({
+      tone: 'success',
+      text: 'Credenciais do Painel do Professor atualizadas neste navegador!',
+      hash: nextHash,
+    });
   };
 
   const addClassToYear = (yearId) => {
@@ -257,6 +277,17 @@ export function SettingsTab({
           </h3>
 
           <form onSubmit={handleChangeTeacherPass} className="space-y-3">
+            <div>
+              <label className="mb-1 block font-medium text-zinc-700 dark:text-zinc-300">
+                E-mail institucional do professor
+              </label>
+              <input
+                type="email"
+                value={teacherEmailInput}
+                onChange={(e) => setTeacherEmailInput(e.target.value)}
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+              />
+            </div>
             <input
               type="password"
               placeholder="Senha atual (padrão: prof@codeexam)"
@@ -272,21 +303,26 @@ export function SettingsTab({
               className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
             />
             {passMsg.text && (
-              <p
-                className={
+              <div
+                className={`space-y-1.5 ${
                   passMsg.tone === 'success'
                     ? 'text-emerald-600 dark:text-emerald-400'
                     : 'text-red-600 dark:text-red-400'
-                }
+                }`}
               >
-                {passMsg.text}
-              </p>
+                <p>{passMsg.text}</p>
+                {passMsg.hash && (
+                  <p className="rounded-lg bg-zinc-100 p-2 font-mono text-[10px] text-zinc-600 break-all dark:bg-zinc-950 dark:text-zinc-400">
+                    Para fixar no código (src/config.js): {passMsg.hash}
+                  </p>
+                )}
+              </div>
             )}
             <button
               type="submit"
               className="rounded-xl border border-zinc-200 bg-zinc-100 px-4 py-2 font-semibold text-zinc-900 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
             >
-              Atualizar Senha
+              Atualizar E-mail e Senha
             </button>
           </form>
 

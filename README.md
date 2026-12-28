@@ -31,8 +31,9 @@ npm run build
 ## Credenciais Iniciais de Demonstração
 
 ### Área do Professor
-- **Senha padrão:** `prof@codeexam`
-- Você pode alterá-la no **Painel do Professor → Turmas & Configurações** (ou atualizando `TEACHER_DEFAULT_PASSWORD_HASH` em `src/config.js`).
+- **E-mail institucional padrão:** `allyson.carvalho@prof.ce.gov.br`
+- **Senha inicial padrão:** `prof@codeexam`
+- Após entrar, você pode redefinir a senha (e o e-mail) imediatamente no **Painel do Professor → Turmas & Configurações** (ou atualizando `TEACHER_DEFAULT_EMAIL` / `TEACHER_DEFAULT_PASSWORD_HASH` em `src/config.js`).
 
 ### Alunos de Exemplo (`src/data/students.json`)
 Todos os alunos de demonstração iniciam com a senha **`aluno123`**:
