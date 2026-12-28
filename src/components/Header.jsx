@@ -10,7 +10,9 @@ import { ThemeToggle } from './ThemeToggle';
 
 export function Header({
   examTitle,
+  examSubject,
   studentName,
+  studentClass,
   remainingSeconds,
   answeredCount,
   totalQuestions,
@@ -42,6 +44,8 @@ export function Header({
             </h1>
             <p className="truncate text-xs text-slate-500 dark:text-slate-400">
               Aluno(a): <span className="font-medium text-slate-700 dark:text-slate-300">{studentName}</span>
+              {studentClass ? ` • ${studentClass}` : ''}
+              {examSubject ? ` • ${examSubject}` : ''}
             </p>
           </div>
         </div>

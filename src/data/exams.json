@@ -1,7 +1,30 @@
 {
+  "years": [
+    {
+      "id": "1º Ano",
+      "label": "1º Ano",
+      "classes": ["1º Ano A", "1º Ano B", "1º Ano C"],
+      "subjects": ["Lógica de Programação", "Fundamentos de TI"]
+    },
+    {
+      "id": "2º Ano",
+      "label": "2º Ano",
+      "classes": ["2º Ano A", "2º Ano B", "2º Ano C"],
+      "subjects": ["Estruturas de Dados em Python", "Banco de Dados"]
+    },
+    {
+      "id": "3º Ano",
+      "label": "3º Ano",
+      "classes": ["3º Ano A", "3º Ano B", "3º Ano C"],
+      "subjects": ["Algoritmos e Complexidade", "Desenvolvimento Web e APIs"]
+    }
+  ],
   "exams": [
     {
       "id": "avaliacao-01-logica-python",
+      "year": "1º Ano",
+      "subject": "Lógica de Programação",
+      "allowedClasses": ["1º Ano A", "1º Ano B"],
       "title": "Avaliação 01 – Lógica e Python",
       "subtitle": "Fundamentos de algoritmos, estruturas de repetição, tipos de dados e funções em Python.",
       "durationMinutes": 45,
@@ -136,6 +159,350 @@
               "hidden": true
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "avaliacao-01-fundamentos-ti",
+      "year": "1º Ano",
+      "subject": "Fundamentos de TI",
+      "allowedClasses": ["1º Ano C"],
+      "title": "Avaliação 01 – Arquitetura e Sistemas",
+      "subtitle": "Representação binária, hardware, memória e sistemas operacionais.",
+      "durationMinutes": 30,
+      "blockPaste": true,
+      "instructions": [
+        "Esta avaliação é exclusiva para a turma 1º Ano C.",
+        "Leia atentamente cada questão antes de marcar a alternativa.",
+        "Seu progresso é salvo automaticamente no navegador."
+      ],
+      "questions": [
+        {
+          "id": "fti-q1",
+          "type": "multiple_choice",
+          "title": "Conversão Binária",
+          "points": 3,
+          "prompt": "Qual é o valor decimal correspondente ao número binário `1010`?",
+          "options": [
+            { "id": "A", "text": "8" },
+            { "id": "B", "text": "10" },
+            { "id": "C", "text": "12" },
+            { "id": "D", "text": "14" }
+          ],
+          "correctOption": "B"
+        },
+        {
+          "id": "fti-q2",
+          "type": "multiple_choice",
+          "title": "Memória Volátil vs. Armazenamento",
+          "points": 3.5,
+          "prompt": "Qual componente perde os dados armazenados quando o computador é desligado da energia elétrica?",
+          "options": [
+            { "id": "A", "text": "SSD NVMe" },
+            { "id": "B", "text": "Disco Rígido (HD)" },
+            { "id": "C", "text": "Memória RAM" },
+            { "id": "D", "text": "Pen Drive" }
+          ],
+          "correctOption": "C"
+        },
+        {
+          "id": "fti-q3",
+          "type": "multiple_choice",
+          "title": "Função do Sistema Operacional",
+          "points": 3.5,
+          "prompt": "Sobre o papel principal de um Sistema Operacional (como Linux ou Windows), assinale a alternativa correta:",
+          "options": [
+            { "id": "A", "text": "Substituir o processador na execução de cálculos aritméticos." },
+            { "id": "B", "text": "Gerenciar recursos de hardware e intermediar a execução dos programas." },
+            { "id": "C", "text": "Armazenar apenas páginas web em cache." },
+            { "id": "D", "text": "Compilar automaticamente todo código Python em linguagem de máquina." }
+          ],
+          "correctOption": "B"
+        }
+      ]
+    },
+    {
+      "id": "avaliacao-01-estruturas-python",
+      "year": "2º Ano",
+      "subject": "Estruturas de Dados em Python",
+      "allowedClasses": ["2º Ano A", "2º Ano B", "2º Ano C"],
+      "title": "Avaliação 01 – Listas, Strings e Dicionários",
+      "subtitle": "Manipulação de coleções, fatiamento e processamento de texto em Python.",
+      "durationMinutes": 45,
+      "blockPaste": true,
+      "instructions": [
+        "Avaliação destinada às turmas do 2º Ano.",
+        "Na questão prática, use 'Executar Código' e 'Rodar Testes' antes de finalizar.",
+        "Evite sair da aba durante a execução da prova."
+      ],
+      "questions": [
+        {
+          "id": "ed-q1",
+          "type": "multiple_choice",
+          "title": "Fatiamento de Listas (Slicing)",
+          "points": 3,
+          "prompt": "Observe o código abaixo:\n\n```python\nvalores = [10, 20, 30, 40, 50]\nprint(valores[1:4])\n```\n\nQual será a saída exibida?",
+          "options": [
+            { "id": "A", "text": "[10, 20, 30]" },
+            { "id": "B", "text": "[20, 30, 40]" },
+            { "id": "C", "text": "[20, 30, 40, 50]" },
+            { "id": "D", "text": "[10, 20, 30, 40]" }
+          ],
+          "correctOption": "B"
+        },
+        {
+          "id": "ed-q2",
+          "type": "multiple_choice",
+          "title": "Acesso Seguro a Dicionários",
+          "points": 3,
+          "prompt": "Dado o dicionário:\n\n```python\naluno = {\"nome\": \"Lucas\", \"turma\": \"2A\"}\nprint(aluno.get(\"nota\", 0))\n```\n\nO que será impresso no console?",
+          "options": [
+            { "id": "A", "text": "KeyError: 'nota'" },
+            { "id": "B", "text": "None" },
+            { "id": "C", "text": "0" },
+            { "id": "D", "text": "2A" }
+          ],
+          "correctOption": "C"
+        },
+        {
+          "id": "ed-q3",
+          "type": "coding",
+          "title": "Contagem de Vogais",
+          "points": 4,
+          "language": "python",
+          "functionName": "contar_vogais",
+          "prompt": "Implemente a função `contar_vogais(texto)` que recebe uma `string` e retorna a quantidade de vogais (`a, e, i, o, u`) presentes nela.\n\n**Regras:**\n- Considere tanto letras **maiúsculas** quanto **minúsculas**.\n- Caso não haja vogais ou a string seja vazia, retorne `0`.",
+          "starterCode": "def contar_vogais(texto):\n    # Conte as vogais (a, e, i, o, u) ignorando maiúsculas/minúsculas\n    pass\n\nprint(contar_vogais(\"Computacao\"))\n",
+          "testCases": [
+            {
+              "id": "ed-q3-t1",
+              "description": "Palavra comum em minúsculas",
+              "args": ["python"],
+              "expected": 1,
+              "hidden": false
+            },
+            {
+              "id": "ed-q3-t2",
+              "description": "Texto com maiúsculas e minúsculas",
+              "args": ["Educacao"],
+              "expected": 5,
+              "hidden": false
+            },
+            {
+              "id": "ed-q3-t3",
+              "description": "String vazia",
+              "args": [""],
+              "expected": 0,
+              "hidden": true
+            },
+            {
+              "id": "ed-q3-t4",
+              "description": "Texto apenas com consoantes e números",
+              "args": ["123 XYZ"],
+              "expected": 0,
+              "hidden": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "avaliacao-01-banco-dados",
+      "year": "2º Ano",
+      "subject": "Banco de Dados",
+      "allowedClasses": ["2º Ano A", "2º Ano B"],
+      "title": "Avaliação 01 – Modelagem Relacional e SQL",
+      "subtitle": "Chaves primárias, estrangeiras e consultas básicas em SQL.",
+      "durationMinutes": 35,
+      "blockPaste": false,
+      "instructions": [
+        "Avaliação de Banco de Dados para as turmas 2º Ano A e 2º Ano B.",
+        "Leia as consultas SQL com atenção antes de responder."
+      ],
+      "questions": [
+        {
+          "id": "bd-q1",
+          "type": "multiple_choice",
+          "title": "Chave Primária (Primary Key)",
+          "points": 3,
+          "prompt": "Em um banco de dados relacional, qual é a principal característica de uma **Chave Primária (`PRIMARY KEY`)**?",
+          "options": [
+            { "id": "A", "text": "Permite valores duplicados desde que sejam numéricos." },
+            { "id": "B", "text": "Identifica de forma única cada registro da tabela e não pode ser nula." },
+            { "id": "C", "text": "Serve apenas para ordenar alfabeticamente os resultados." },
+            { "id": "D", "text": "É gerada exclusivamente em consultas SELECT." }
+          ],
+          "correctOption": "B"
+        },
+        {
+          "id": "bd-q2",
+          "type": "multiple_choice",
+          "title": "Filtro com SQL WHERE",
+          "points": 3.5,
+          "prompt": "Qual comando SQL retorna apenas o nome dos alunos com nota maior ou igual a 7.0?\n\n```sql\n-- Tabela: alunos(id, nome, nota)\n```",
+          "options": [
+            { "id": "A", "text": "SELECT nome FROM alunos WHERE nota >= 7.0;" },
+            { "id": "B", "text": "GET nome IN alunos IF nota >= 7.0;" },
+            { "id": "C", "text": "SELECT * FROM alunos ORDER BY nota >= 7.0;" },
+            { "id": "D", "text": "UPDATE alunos SET nome WHERE nota >= 7.0;" }
+          ],
+          "correctOption": "A"
+        },
+        {
+          "id": "bd-q3",
+          "type": "multiple_choice",
+          "title": "Chave Estrangeira",
+          "points": 3.5,
+          "prompt": "Para relacionar uma tabela `matriculas` com a tabela `alunos`, qual recurso garante a integridade referencial entre elas?",
+          "options": [
+            { "id": "A", "text": "Chave Estrangeira (FOREIGN KEY)" },
+            { "id": "B", "text": "Comando DROP TABLE" },
+            { "id": "C", "text": "Função COUNT(*)" },
+            { "id": "D", "text": "Operador LIKE" }
+          ],
+          "correctOption": "A"
+        }
+      ]
+    },
+    {
+      "id": "avaliacao-01-algoritmos-3ano",
+      "year": "3º Ano",
+      "subject": "Algoritmos e Complexidade",
+      "allowedClasses": ["3º Ano A", "3º Ano B", "3º Ano C"],
+      "title": "Avaliação 01 – Recursividade, Big-O e Filtragem",
+      "subtitle": "Análise assintótica, recursão e manipulação eficiente de listas em Python.",
+      "durationMinutes": 50,
+      "blockPaste": true,
+      "instructions": [
+        "Avaliação destinada às turmas do 3º Ano.",
+        "Na questão de programação, execute seus testes antes de finalizar."
+      ],
+      "questions": [
+        {
+          "id": "alg-q1",
+          "type": "multiple_choice",
+          "title": "Complexidade da Busca Binária",
+          "points": 3,
+          "prompt": "Em um vetor ordenado de `n` elementos, qual é a complexidade de tempo no pior caso para o algoritmo de **Busca Binária**?",
+          "options": [
+            { "id": "A", "text": "O(1)" },
+            { "id": "B", "text": "O(log n)" },
+            { "id": "C", "text": "O(n)" },
+            { "id": "D", "text": "O(n²)" }
+          ],
+          "correctOption": "B"
+        },
+        {
+          "id": "alg-q2",
+          "type": "multiple_choice",
+          "title": "Caso Base na Recursividade",
+          "points": 3,
+          "prompt": "O que ocorre quando uma função recursiva é implementada **sem** um caso base (condição de parada) atingível?",
+          "options": [
+            { "id": "A", "text": "O programa retorna 0 automaticamente." },
+            { "id": "B", "text": "A função executa em tempo constante O(1)." },
+            { "id": "C", "text": "Ocorre estouro da pilha de chamadas (RecursionError / Stack Overflow)." },
+            { "id": "D", "text": "O Python converte automaticamente a recursão em laço for." }
+          ],
+          "correctOption": "C"
+        },
+        {
+          "id": "alg-q3",
+          "type": "coding",
+          "title": "Filtrar Valores Acima do Limite",
+          "points": 4,
+          "language": "python",
+          "functionName": "filtrar_maiores",
+          "prompt": "Implemente a função `filtrar_maiores(numeros, limite)` que recebe uma lista de números e um valor numérico `limite`, e retorna uma **nova lista** contendo apenas os elementos **estritamente maiores** que `limite` (`n > limite`), mantendo a ordem original.",
+          "starterCode": "def filtrar_maiores(numeros, limite):\n    # Retorne uma nova lista com os números > limite\n    pass\n\nprint(filtrar_maiores([3, 10, 5, 18, 10], 10))\n",
+          "testCases": [
+            {
+              "id": "alg-q3-t1",
+              "description": "Lista com valores iguais, menores e maiores que o limite",
+              "args": [[3, 10, 5, 18, 10], 10],
+              "expected": [18],
+              "hidden": false
+            },
+            {
+              "id": "alg-q3-t2",
+              "description": "Vários elementos acima do limite",
+              "args": [[1, 6, 8, 2, 9], 5],
+              "expected": [6, 8, 9],
+              "hidden": false
+            },
+            {
+              "id": "alg-q3-t3",
+              "description": "Nenhum elemento acima do limite",
+              "args": [[-5, 0, 2], 5],
+              "expected": [],
+              "hidden": true
+            },
+            {
+              "id": "alg-q3-t4",
+              "description": "Lista vazia",
+              "args": [[], 0],
+              "expected": [],
+              "hidden": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "avaliacao-01-web-apis",
+      "year": "3º Ano",
+      "subject": "Desenvolvimento Web e APIs",
+      "allowedClasses": ["3º Ano A", "3º Ano B"],
+      "title": "Avaliação 01 – HTTP, REST APIs e Git",
+      "subtitle": "Protocolo HTTP, códigos de status, JSON e versionamento com Git.",
+      "durationMinutes": 35,
+      "blockPaste": false,
+      "instructions": [
+        "Avaliação exclusiva para as turmas 3º Ano A e 3º Ano B.",
+        "Selecione uma alternativa por questão."
+      ],
+      "questions": [
+        {
+          "id": "web-q1",
+          "type": "multiple_choice",
+          "title": "Métodos HTTP em APIs REST",
+          "points": 3,
+          "prompt": "Em uma API RESTful, qual método HTTP é semanticamente utilizado para **criar um novo recurso** no servidor?",
+          "options": [
+            { "id": "A", "text": "GET" },
+            { "id": "B", "text": "POST" },
+            { "id": "C", "text": "DELETE" },
+            { "id": "D", "text": "HEAD" }
+          ],
+          "correctOption": "B"
+        },
+        {
+          "id": "web-q2",
+          "type": "multiple_choice",
+          "title": "Códigos de Status HTTP",
+          "points": 3.5,
+          "prompt": "Qual código de status HTTP indica que o recurso solicitado **não foi encontrado** no servidor?",
+          "options": [
+            { "id": "A", "text": "200 OK" },
+            { "id": "B", "text": "201 Created" },
+            { "id": "C", "text": "404 Not Found" },
+            { "id": "D", "text": "500 Internal Server Error" }
+          ],
+          "correctOption": "C"
+        },
+        {
+          "id": "web-q3",
+          "type": "multiple_choice",
+          "title": "Fluxo de Versionamento Git",
+          "points": 3.5,
+          "prompt": "Qual comando envia os commits locais da branch `main` para o repositório remoto `origin`?",
+          "options": [
+            { "id": "A", "text": "git clone origin main" },
+            { "id": "B", "text": "git status origin main" },
+            { "id": "C", "text": "git push origin main" },
+            { "id": "D", "text": "git init origin main" }
+          ],
+          "correctOption": "C"
         }
       ]
     }

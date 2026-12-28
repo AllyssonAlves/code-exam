@@ -46,6 +46,7 @@ function formatCallSignature(funcName, args) {
 export function ExamScreen({
   exam,
   studentName,
+  studentClass,
   answers,
   codeTestResults,
   tabSwitchLog,
@@ -241,7 +242,9 @@ export function ExamScreen({
     <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950">
       <Header
         examTitle={exam.title}
+        examSubject={exam.subject}
         studentName={studentName}
+        studentClass={studentClass}
         remainingSeconds={remainingSeconds}
         answeredCount={answeredCount}
         totalQuestions={questions.length}

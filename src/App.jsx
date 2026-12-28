@@ -14,6 +14,7 @@ import {
 import { runPythonTests } from './utils/pyodideRunner';
 
 export function App() {
+  const years = examsData.years ?? [];
   const exams = examsData.exams ?? [];
   const [theme, setTheme] = useState(() => loadTheme());
   const [session, setSession] = useState(() => loadSession());
@@ -132,7 +133,7 @@ export function App() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
-  const handleStartExam = ({ studentName, studentClass, exam }) => {
+  const handleStartExam = ({ studentName, studentYear, studentClass, exam }) => {
     const startMs = Date.now();
     const initialAnswers = {};
     for (const q of exam.questions) {
@@ -146,6 +147,7 @@ export function App() {
       status: 'in_progress',
       examId: exam.id,
       studentName,
+      studentYear,
       studentClass,
       startedAt: new Date(startMs).toISOString(),
       endTimeMs: startMs + exam.durationMinutes * 60 * 1000,
@@ -205,6 +207,7 @@ export function App() {
       <ExamScreen
         exam={activeExam}
         studentName={session.studentName}
+        studentClass={session.studentClass}
         answers={session.answers ?? {}}
         codeTestResults={session.codeTestResults ?? {}}
         tabSwitchLog={session.tabSwitchLog ?? []}
@@ -231,6 +234,7 @@ export function App() {
       <ResultScreen
         exam={activeExam}
         studentName={session.studentName}
+        studentYear={session.studentYear}
         studentClass={session.studentClass}
         result={result}
         timeSpentSeconds={session.timeSpentSeconds ?? 0}
@@ -247,6 +251,7 @@ export function App() {
 
   return (
     <StartScreen
+      years={years}
       exams={exams}
       theme={theme}
       onToggleTheme={handleToggleTheme}

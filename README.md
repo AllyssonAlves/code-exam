@@ -34,13 +34,24 @@ npm run build
 
 ## Como Adicionar ou Editar Provas (`src/data/exams.json`)
 
-As provas são definidas no array `exams` dentro de `src/data/exams.json`:
+As séries, turmas, disciplinas e provas são definidas em `src/data/exams.json`:
 
 ```json
 {
+  "years": [
+    {
+      "id": "1º Ano",
+      "label": "1º Ano",
+      "classes": ["1º Ano A", "1º Ano B", "1º Ano C"],
+      "subjects": ["Lógica de Programação", "Fundamentos de TI"]
+    }
+  ],
   "exams": [
     {
       "id": "avaliacao-02-estruturas",
+      "year": "1º Ano",
+      "subject": "Lógica de Programação",
+      "allowedClasses": ["1º Ano A", "1º Ano B"],
       "title": "Avaliação 02 – Estruturas de Dados",
       "subtitle": "Listas, dicionários e funções.",
       "durationMinutes": 60,
@@ -97,6 +108,8 @@ As provas são definidas no array `exams` dentro de `src/data/exams.json`:
 ```
 
 ### Campos importantes:
+- `years`: define as séries (`1º Ano`, `2º Ano`, `3º Ano`), as turmas (`classes`) e as disciplinas (`subjects`) de cada série.
+- `year`, `subject` e `allowedClasses`: garantem que cada prova apareça apenas para os alunos da respectiva série, disciplina e turmas autorizadas (se `allowedClasses` for omitido ou vazio, vale para todas as turmas daquela série).
 - `blockPaste`: `true` bloqueia `Ctrl+V` / colar / arrastar texto dentro do editor de código; `false` permite colar normalmente.
 - `testCases[].args`: array com os argumentos posicionais passados para `functionName(*args)`.
 - `testCases[].hidden`: quando `true`, o aluno vê apenas se passou ou falhou no teste oculto, sem visualizar entrada ou saída esperada.

@@ -19,6 +19,7 @@ import { ThemeToggle } from './ThemeToggle';
 export function ResultScreen({
   exam,
   studentName,
+  studentYear,
   studentClass,
   result,
   timeSpentSeconds,
@@ -37,7 +38,10 @@ export function ResultScreen({
     app: 'CodeExam',
     examId: exam.id,
     examTitle: exam.title,
+    year: exam.year ?? studentYear ?? '',
+    subject: exam.subject ?? '',
     studentName,
+    studentYear: studentYear ?? exam.year ?? '',
     studentClass,
     startedAt,
     finishedAt,
@@ -140,7 +144,19 @@ export function ResultScreen({
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/70">
           <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+              <div className="flex flex-wrap items-center gap-2">
+                {exam.year && (
+                  <span className="rounded-md bg-blue-500/10 px-2 py-0.5 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+                    {exam.year}
+                  </span>
+                )}
+                {exam.subject && (
+                  <span className="rounded-md bg-indigo-500/10 px-2 py-0.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                    {exam.subject}
+                  </span>
+                )}
+              </div>
+              <span className="mt-1.5 block text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
                 {exam.title}
               </span>
               <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
