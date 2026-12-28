@@ -34,6 +34,9 @@
       "subtitle": "Fundamentos de algoritmos, estruturas de repetição, tipos de dados e funções em Python.",
       "durationMinutes": 45,
       "blockPaste": true,
+      "shuffleQuestions": true,
+      "shuffleOptions": true,
+      "showCorrectionOnResult": true,
       "instructions": [
         "Leia atentamente cada enunciado antes de responder.",
         "Nas questões de múltipla escolha, selecione apenas uma alternativa (A, B, C ou D).",
@@ -177,6 +180,9 @@
       "subtitle": "Representação binária, hardware, memória e sistemas operacionais.",
       "durationMinutes": 30,
       "blockPaste": true,
+      "shuffleQuestions": true,
+      "shuffleOptions": true,
+      "showCorrectionOnResult": true,
       "instructions": [
         "Avaliação de Informática Básica para as turmas do 1º Ano.",
         "Leia atentamente cada questão antes de marcar a alternativa.",
@@ -237,6 +243,9 @@
       "subtitle": "Manipulação de coleções, fatiamento e processamento de texto em Python.",
       "durationMinutes": 45,
       "blockPaste": true,
+      "shuffleQuestions": true,
+      "shuffleOptions": true,
+      "showCorrectionOnResult": true,
       "instructions": [
         "Avaliação destinada às turmas do 2º Ano.",
         "Na questão prática, use 'Executar Código' e 'Rodar Testes' antes de finalizar.",
@@ -322,6 +331,9 @@
       "subtitle": "Chaves primárias, estrangeiras e consultas básicas em SQL.",
       "durationMinutes": 35,
       "blockPaste": false,
+      "shuffleQuestions": true,
+      "shuffleOptions": true,
+      "showCorrectionOnResult": true,
       "instructions": [
         "Avaliação de Banco de Dados para as turmas 2º Ano A e 2º Ano B.",
         "Leia as consultas SQL com atenção antes de responder."
@@ -381,6 +393,9 @@
       "subtitle": "Análise assintótica, recursão e manipulação eficiente de listas em Python.",
       "durationMinutes": 50,
       "blockPaste": true,
+      "shuffleQuestions": true,
+      "shuffleOptions": true,
+      "showCorrectionOnResult": true,
       "instructions": [
         "Avaliação destinada às turmas do 3º Ano.",
         "Na questão de programação, execute seus testes antes de finalizar."
@@ -466,6 +481,9 @@
       "subtitle": "Protocolo HTTP, códigos de status, JSON e versionamento com Git.",
       "durationMinutes": 35,
       "blockPaste": false,
+      "shuffleQuestions": true,
+      "shuffleOptions": true,
+      "showCorrectionOnResult": true,
       "instructions": [
         "Avaliação exclusiva para as turmas 3º Ano A e 3º Ano B.",
         "Selecione uma alternativa por questão."

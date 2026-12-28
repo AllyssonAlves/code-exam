@@ -288,6 +288,8 @@ export function ResultScreen({
 
           <div className="mt-4 divide-y divide-zinc-200/70 dark:divide-zinc-800/70">
             {result.questionResults.map((q, idx) => {
+              const hideCorrection =
+                q.type === 'multiple_choice' && exam.showCorrectionOnResult === false;
               const isFull = q.pointsEarned === q.maxPoints;
               const isPartial = q.pointsEarned > 0 && q.pointsEarned < q.maxPoints;
 
@@ -297,7 +299,9 @@ export function ResultScreen({
                   className="flex flex-col justify-between gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
                 >
                   <div className="flex items-start gap-3">
-                    {isFull ? (
+                    {hideCorrection ? (
+                      <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-blue-500" />
+                    ) : isFull ? (
                       <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" />
                     ) : isPartial ? (
                       <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
@@ -314,12 +318,19 @@ export function ResultScreen({
                         <div className="mt-1 text-xs text-zinc-500">
                           Sua resposta:{' '}
                           <span className="font-mono font-semibold text-zinc-700 dark:text-zinc-200">
-                            {q.selectedOption ?? 'Em branco'}
-                          </span>{' '}
-                          · Gabarito:{' '}
-                          <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
-                            {q.correctOption}
+                            {q.displaySelectedOption ?? q.selectedOption ?? 'Em branco'}
                           </span>
+                          {exam.showCorrectionOnResult !== false ? (
+                            <>
+                              {' '}
+                              · Gabarito:{' '}
+                              <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                                {q.displayCorrectOption ?? q.correctOption}
+                              </span>
+                            </>
+                          ) : (
+                            ' · Gabarito ocultado pelo professor'
+                          )}
                         </div>
                       ) : (
                         <div className="mt-1 text-xs text-zinc-500">

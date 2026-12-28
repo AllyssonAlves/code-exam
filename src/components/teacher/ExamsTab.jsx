@@ -179,6 +179,16 @@ export function ExamsTab({ years, exams, onUpdateCatalog }) {
                   >
                     {isPublished ? 'Publicada' : 'Oculta'}
                   </span>
+                  {(exam.shuffleQuestions || exam.shuffleOptions) && (
+                    <span className="rounded-md bg-indigo-500/10 px-2 py-0.5 font-medium text-indigo-600 dark:text-indigo-400">
+                      Embaralhada
+                    </span>
+                  )}
+                  {exam.showCorrectionOnResult === false && (
+                    <span className="rounded-md bg-amber-500/10 px-2 py-0.5 font-medium text-amber-700 dark:text-amber-300">
+                      Gabarito oculto
+                    </span>
+                  )}
                 </div>
 
                 <h3 className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">

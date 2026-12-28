@@ -77,6 +77,9 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
       durationMinutes: 45,
       published: true,
       blockPaste: true,
+      shuffleQuestions: true,
+      shuffleOptions: true,
+      showCorrectionOnResult: true,
       instructionsText:
         'Leia atentamente cada enunciado.\nSeu progresso é salvo automaticamente.',
       questions: [createEmptyMcQuestion(1)],
@@ -206,6 +209,9 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
       durationMinutes: Math.max(5, Number(draft.durationMinutes) || 45),
       published: draft.published !== false,
       blockPaste: Boolean(draft.blockPaste),
+      shuffleQuestions: Boolean(draft.shuffleQuestions),
+      shuffleOptions: Boolean(draft.shuffleOptions),
+      showCorrectionOnResult: draft.showCorrectionOnResult !== false,
       instructions: draft.instructionsText
         .split('\n')
         .map((l) => l.trim())
@@ -360,6 +366,41 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
                   <span className="font-medium text-zinc-700 dark:text-zinc-300">Bloquear cola</span>
                 </label>
               </div>
+            </div>
+
+            <div className="flex flex-wrap gap-4 sm:col-span-2">
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={Boolean(draft.shuffleQuestions)}
+                  onChange={(e) => setDraft((p) => ({ ...p, shuffleQuestions: e.target.checked }))}
+                />
+                <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                  Embaralhar questões
+                </span>
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={Boolean(draft.shuffleOptions)}
+                  onChange={(e) => setDraft((p) => ({ ...p, shuffleOptions: e.target.checked }))}
+                />
+                <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                  Embaralhar alternativas (A–D)
+                </span>
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={draft.showCorrectionOnResult !== false}
+                  onChange={(e) =>
+                    setDraft((p) => ({ ...p, showCorrectionOnResult: e.target.checked }))
+                  }
+                />
+                <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                  Mostrar gabarito após finalizar
+                </span>
+              </label>
             </div>
 
             <div className="sm:col-span-2">

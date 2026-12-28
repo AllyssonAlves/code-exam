@@ -1,3 +1,42 @@
+function shuffleArray(items) {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    let rand = Math.random();
+    if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+      const buf = new Uint32Array(1);
+      crypto.getRandomValues(buf);
+      rand = buf[0] / (0xffffffff + 1);
+    }
+    const j = Math.floor(rand * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/**
+ * Cria um snapshot imutável da prova para a sessão do aluno,
+ * aplicando embaralhamento de questões e alternativas quando configurado.
+ */
+export function prepareExamSnapshot(exam) {
+  if (!exam) return exam;
+
+  const baseQuestions = (exam.questions ?? []).map((q) => {
+    if (q.type === 'multiple_choice' && Array.isArray(q.options)) {
+      const nextOptions = exam.shuffleOptions ? shuffleArray(q.options) : [...q.options];
+      return {
+        ...q,
+        options: nextOptions,
+      };
+    }
+    return { ...q };
+  });
+
+  return {
+    ...exam,
+    questions: exam.shuffleQuestions ? shuffleArray(baseQuestions) : baseQuestions,
+  };
+}
+
 /**
  * Calcula a pontuação final da prova a partir das respostas e resultados dos testes.
  * Questões de múltipla escolha valem pontuação integral se corretas.
@@ -17,6 +56,15 @@ export function calculateExamResult({ exam, answers, codeTestResults }) {
       const pointsEarned = isCorrect ? maxPoints : 0;
       earnedPoints += pointsEarned;
 
+      const options = question.options ?? [];
+      const selectedIdx = selected ? options.findIndex((o) => o.id === selected) : -1;
+      const correctIdx = options.findIndex((o) => o.id === question.correctOption);
+
+      const displaySelectedOption =
+        selectedIdx >= 0 ? String.fromCharCode(65 + selectedIdx) : selected;
+      const displayCorrectOption =
+        correctIdx >= 0 ? String.fromCharCode(65 + correctIdx) : question.correctOption;
+
       return {
         questionId: question.id,
         title: question.title,
@@ -24,13 +72,14 @@ export function calculateExamResult({ exam, answers, codeTestResults }) {
         answered: selected !== null,
         selectedOption: selected,
         correctOption: question.correctOption,
+        displaySelectedOption,
+        displayCorrectOption,
         isCorrect,
         pointsEarned,
         maxPoints,
       };
     }
 
-    // Questão de programação (Python)
     const testResult = codeTestResults[question.id] ?? null;
     const totalTests = question.testCases?.length ?? 0;
     const passedTests = testResult ? testResult.passedCount : 0;

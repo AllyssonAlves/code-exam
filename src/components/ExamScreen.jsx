@@ -379,8 +379,9 @@ export function ExamScreen({
               <CodeTextRenderer content={currentQuestion.prompt} />
 
               <div className="mt-6 space-y-3">
-                {currentQuestion.options.map((opt) => {
+                {currentQuestion.options.map((opt, optIdx) => {
                   const isSelected = answers[currentQuestion.id] === opt.id;
+                  const displayLetter = String.fromCharCode(65 + optIdx);
                   return (
                     <label
                       key={opt.id}
@@ -405,7 +406,7 @@ export function ExamScreen({
                             : 'bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
                         }`}
                       >
-                        {opt.id}
+                        {displayLetter}
                       </span>
                       <span className="pt-0.5 font-mono text-sm text-zinc-800 dark:text-zinc-200">
                         {opt.text}

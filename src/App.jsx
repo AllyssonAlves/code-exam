@@ -4,7 +4,7 @@ import { ExamScreen } from './components/ExamScreen';
 import { ResultScreen } from './components/ResultScreen';
 import { TeacherDashboard } from './components/TeacherDashboard';
 import { TeacherLoginModal } from './components/teacher/TeacherLoginModal';
-import { calculateExamResult } from './utils/scoring';
+import { calculateExamResult, prepareExamSnapshot } from './utils/scoring';
 import {
   clearSession,
   loadSession,
@@ -68,7 +68,7 @@ export function App() {
   const activeExam = useMemo(() => {
     if (!session?.examId) return null;
     if (session.examSnapshot && session.examSnapshot.id === session.examId) {
-      return exams.find((e) => e.id === session.examId) ?? session.examSnapshot;
+      return session.examSnapshot;
     }
     return exams.find((e) => e.id === session.examId) ?? null;
   }, [exams, session?.examId, session?.examSnapshot]);
@@ -227,8 +227,9 @@ export function App() {
     exam,
   }) => {
     const startMs = Date.now();
+    const examSnapshot = prepareExamSnapshot(exam);
     const initialAnswers = {};
-    for (const q of exam.questions) {
+    for (const q of examSnapshot.questions) {
       if (q.type === 'coding') {
         initialAnswers[q.id] = q.starterCode ?? '';
       }
@@ -237,14 +238,14 @@ export function App() {
     setNowMs(startMs);
     setSession({
       status: 'in_progress',
-      examId: exam.id,
-      examSnapshot: exam,
+      examId: examSnapshot.id,
+      examSnapshot,
       studentName,
       studentEmail,
       studentYear,
       studentClass,
       startedAt: new Date(startMs).toISOString(),
-      endTimeMs: startMs + exam.durationMinutes * 60 * 1000,
+      endTimeMs: startMs + examSnapshot.durationMinutes * 60 * 1000,
       answers: initialAnswers,
       codeTestResults: {},
       tabSwitchLog: [],
