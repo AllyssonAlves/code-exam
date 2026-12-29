@@ -19,6 +19,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { PROJECTS_SITE } from '../config';
+import codeExamHeroImg from '../assets/codeexam-hero.jpg';
 import { verifyPassword } from '../utils/crypto';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -249,92 +250,115 @@ export function StartScreen({
       {/* Conteúdo Principal */}
       <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-10 sm:px-6">
         {!currentStudent ? (
-          /* TELA DE LOGIN DO ALUNO (MINIMALISTA) */
-          <div className="mx-auto w-full max-w-md animate-fade-up">
-            <div className="mb-8 text-center">
-              <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-                Prova Base Técnica
-              </h1>
-              <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-                Use seu e-mail institucional e a senha gerada pelo professor para acessar suas provas.
-              </p>
+          /* TELA DE LOGIN DO ALUNO (HERO + LOGIN MINIMALISTA) */
+          <div className="mx-auto grid w-full max-w-5xl items-center gap-8 lg:grid-cols-[1.05fr_430px] lg:gap-12 animate-fade-up">
+            {/* Ilustração lateral inspirada no fluxo visual */}
+            <div className="flex flex-col items-center justify-center">
+              <div className="relative flex items-center justify-center">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-4 rounded-full bg-emerald-500/10 blur-3xl dark:bg-emerald-500/15"
+                />
+                <div className="relative overflow-hidden rounded-full border border-zinc-200/70 bg-white p-3 shadow-sm dark:border-zinc-800 dark:bg-white dark:shadow-2xl dark:shadow-emerald-500/10 sm:p-4">
+                  <img
+                    src={codeExamHeroImg}
+                    alt="Mascote do CodeExam rodeado por estudantes de tecnologia"
+                    className="h-56 w-56 rounded-full object-cover sm:h-72 sm:w-72 lg:h-[360px] lg:w-[360px]"
+                  />
+                </div>
+              </div>
             </div>
 
-            <form
-              onSubmit={handleLoginSubmit}
-              className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-sm dark:border-zinc-800/90 dark:bg-zinc-900/60 sm:p-7"
-            >
-              <div className="space-y-4">
-                <div>
-                  <label
-                    htmlFor="loginEmail"
-                    className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
-                  >
-                    E-mail institucional
-                  </label>
-                  <div className="relative">
-                    <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-                    <input
-                      id="loginEmail"
-                      type="email"
-                      autoComplete="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="nome.sobrenome@aluno.ce.gov.br"
-                      className="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 py-2.5 pl-9 pr-3 text-sm text-zinc-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/15 dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-100 dark:focus:border-blue-500 dark:focus:bg-zinc-950"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="loginPassword"
-                    className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
-                  >
-                    Senha de acesso
-                  </label>
-                  <div className="relative">
-                    <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-                    <input
-                      id="loginPassword"
-                      type={showPassword ? 'text' : 'password'}
-                      autoComplete="current-password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Digite sua senha"
-                      className="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 py-2.5 pl-9 pr-10 text-sm text-zinc-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/15 dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-100 dark:focus:border-blue-500 dark:focus:bg-zinc-950"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
-                    >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                {loginError && (
-                  <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-600 dark:text-red-400">
-                    {loginError}
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={isLoggingIn}
-                  className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
-                >
-                  <span>{isLoggingIn ? 'Verificando...' : 'Acessar Minhas Provas'}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
+            {/* Coluna de Boas-vindas e Login */}
+            <div className="mx-auto w-full max-w-md lg:max-w-none">
+              <div className="mb-6 text-center lg:text-left">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                  Avaliações de Computação e Tecnologia
+                </span>
+                <h1 className="mt-3 text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
+                  Prova Base Técnica
+                </h1>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+                  Aprenda, pratique e realize suas avaliações com seu e-mail institucional e a senha gerada pelo professor.
+                </p>
               </div>
-            </form>
 
-            <p className="mt-5 text-center text-xs text-zinc-400 dark:text-zinc-500">
-              Esqueceu ou precisa redefinir sua senha? Solicite ao professor na sala ou pelo portal.
-            </p>
+              <form
+                onSubmit={handleLoginSubmit}
+                className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-sm dark:border-zinc-800/90 dark:bg-zinc-900/60 sm:p-7"
+              >
+                <div className="space-y-4">
+                  <div>
+                    <label
+                      htmlFor="loginEmail"
+                      className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                    >
+                      E-mail institucional
+                    </label>
+                    <div className="relative">
+                      <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                      <input
+                        id="loginEmail"
+                        type="email"
+                        autoComplete="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="nome.sobrenome@aluno.ce.gov.br"
+                        className="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 py-2.5 pl-9 pr-3 text-sm text-zinc-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/15 dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-100 dark:focus:border-blue-500 dark:focus:bg-zinc-950"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="loginPassword"
+                      className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                    >
+                      Senha de acesso
+                    </label>
+                    <div className="relative">
+                      <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                      <input
+                        id="loginPassword"
+                        type={showPassword ? 'text' : 'password'}
+                        autoComplete="current-password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Digite sua senha"
+                        className="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 py-2.5 pl-9 pr-10 text-sm text-zinc-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/15 dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-100 dark:focus:border-blue-500 dark:focus:bg-zinc-950"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                      >
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {loginError && (
+                    <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-600 dark:text-red-400">
+                      {loginError}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={isLoggingIn}
+                    className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+                  >
+                    <span>{isLoggingIn ? 'Verificando...' : 'Acessar Minhas Provas'}</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </form>
+
+              <p className="mt-5 text-center text-xs text-zinc-400 dark:text-zinc-500 lg:text-left">
+                Esqueceu ou precisa redefinir sua senha? Solicite ao professor na sala ou pelo portal.
+              </p>
+            </div>
           </div>
         ) : (
           /* PAINEL DO ALUNO AUTENTICADO */
