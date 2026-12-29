@@ -5,10 +5,11 @@
  * ou Supabase Edge Function / REST API, defina a URL abaixo.
  * Deixe como string vazia ('') para operar 100% offline com download do relatório em JSON.
  */
-export const SUBMIT_WEBHOOK_URL = '';
+export const SUBMIT_WEBHOOK_URL =
+  'https://script.google.com/macros/s/AKfycbzdOALHyECNlubmKLjJ5LXI_k2pt8IdWkDfq5wEooymB73ZfFz5f33_x9fUQCN8yDJr/exec';
 
 export const MASTER_SPREADSHEET_URL =
-  'https://docs.google.com/spreadsheets/d/1-P25O6gnqn_5auEV7SvfATeaFAHUgvc3gjQjYO4Ulqo/edit?gid=1304395666#gid=1304395666';
+  'https://docs.google.com/spreadsheets/d/18bK0VXDb1a-F685ZceiJ7LbX9gMd1_RGw3EDK_Ymi4M/edit';
 
 export const PROJECTS_SITE = {
   label: 'Prof. Allysson Alves - Projetos',

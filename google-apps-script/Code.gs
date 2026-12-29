@@ -19,6 +19,7 @@
  * 5. Copie a URL gerada (/exec) e cole em SUBMIT_WEBHOOK_URL no arquivo src/config.js.
  */
 
+const MASTER_SPREADSHEET_ID = '18bK0VXDb1a-F685ZceiJ7LbX9gMd1_RGw3EDK_Ymi4M';
 const SHEET_RESULTS_NAME = 'Notas_CodeExam';
 const SHEET_SITE_RESPONSES_NAME = 'Respostas do Site';
 const SHEET_STUDENTS_NAME = 'CodeExam_Alunos';
@@ -47,8 +48,15 @@ const RESULTS_HEADERS = [
   'Payload JSON',
 ];
 
+function getMasterSpreadsheet() {
+  return (
+    SpreadsheetApp.getActiveSpreadsheet() ||
+    SpreadsheetApp.openById(MASTER_SPREADSHEET_ID)
+  );
+}
+
 function getOrCreateResultsSheet(ss) {
-  const spreadsheet = ss || SpreadsheetApp.getActiveSpreadsheet();
+  const spreadsheet = ss || getMasterSpreadsheet();
   let sheet = spreadsheet.getSheetByName(SHEET_RESULTS_NAME);
   if (!sheet) {
     sheet = spreadsheet.insertSheet(SHEET_RESULTS_NAME);
@@ -146,7 +154,7 @@ function jsonResponse(obj) {
 function doGet(e) {
   try {
     const action = (e && e.parameter && e.parameter.action) || 'results';
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getMasterSpreadsheet();
 
     if (action === 'ping') {
       return jsonResponse({
@@ -271,7 +279,7 @@ function doPost(e) {
   try {
     const raw = (e && e.postData && e.postData.contents) || '{}';
     const data = JSON.parse(raw);
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getMasterSpreadsheet();
     const sheet = getOrCreateResultsSheet(ss);
     const col = getHeaderIndexMap(sheet);
 
