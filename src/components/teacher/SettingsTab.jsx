@@ -56,7 +56,9 @@ export function SettingsTab({
     if (res.ok) {
       setPingResult({
         status: 'ok',
-        text: `Conectado com sucesso à planilha: "${res.spreadsheetName}"`,
+        text: res.hasSiteResponsesSheet
+          ? `Conectado à planilha "${res.spreadsheetName}" (aba "Respostas do Site" detectada!).`
+          : `Conectado com sucesso à planilha: "${res.spreadsheetName}"`,
       });
     } else {
       setPingResult({

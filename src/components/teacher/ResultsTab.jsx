@@ -97,6 +97,7 @@ export function ResultsTab({
           String(r.studentName || '').toLowerCase().includes(q) ||
           String(r.studentEmail || '').toLowerCase().includes(q) ||
           String(r.examTitle || '').toLowerCase().includes(q) ||
+          String(r.planMestraCode || '').toLowerCase().includes(q) ||
           String(r.subject || '').toLowerCase().includes(q) ||
           String(r.studentClass || '').toLowerCase().includes(q);
         if (!match) return false;
@@ -188,7 +189,12 @@ export function ResultsTab({
           recordId: updatedRecord.recordId,
           grade10,
           earnedPoints,
+          totalPoints,
           percentage,
+          studentEmail: updatedRecord.studentEmail,
+          planMestraCode:
+            updatedRecord.planMestraCode || updatedRecord.payload?.planMestraCode || '',
+          finishedAt: updatedRecord.submittedAt || updatedRecord.payload?.finishedAt || '',
           payload: updatedPayload,
         });
         setRemoteResults((prev) =>
@@ -208,7 +214,7 @@ export function ResultsTab({
 
   const handleExportCsv = () => {
     const header =
-      'Data;Serie;Turma;Disciplina;Avaliacao;Aluno;Email;Nota;Pontos;Percentual;Tempo;Alertas;Status\n';
+      'Data;Serie;Turma;Disciplina;Codigo Plan Mestra;Avaliacao;Aluno;Email;Nota;Pontos;Percentual;Tempo;Alertas;Status\n';
     const rows = filteredResults
       .map((r) =>
         [
@@ -216,6 +222,7 @@ export function ResultsTab({
           r.year,
           r.studentClass,
           r.subject,
+          r.planMestraCode || r.payload?.planMestraCode || '',
           r.examTitle,
           r.studentName,
           r.studentEmail,
@@ -408,8 +415,15 @@ export function ResultsTab({
                         <div className="text-[11px] text-zinc-500">{r.subject}</div>
                       </td>
                       <td className="px-4 py-3">
-                        <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                          {r.examTitle}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                            {r.examTitle}
+                          </span>
+                          {(r.planMestraCode || r.payload?.planMestraCode) && (
+                            <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                              {r.planMestraCode || r.payload?.planMestraCode}
+                            </span>
+                          )}
                         </div>
                         <div className="text-[10px] text-zinc-500">
                           {r.submittedAt

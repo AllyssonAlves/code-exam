@@ -27,6 +27,7 @@
   "exams": [
     {
       "id": "avaliacao-01-logica-python",
+      "planMestraCode": "LOG-1DDS-A1",
       "year": "1º Ano",
       "subject": "Lógica de Programação",
       "allowedClasses": ["1º Ano A", "1º Ano B"],
@@ -173,6 +174,7 @@
     },
     {
       "id": "avaliacao-01-fundamentos-ti",
+      "planMestraCode": "INF-1DDS-A1",
       "year": "1º Ano",
       "subject": "Informática Básica",
       "allowedClasses": ["1º Ano A", "1º Ano B", "1º Ano C"],
@@ -237,6 +239,7 @@
     },
     {
       "id": "avaliacao-01-estruturas-python",
+      "planMestraCode": "WEB-2DDS-A1",
       "year": "2º Ano",
       "subject": "Programação Web",
       "allowedClasses": ["2º Ano A", "2º Ano B", "2º Ano C"],
@@ -365,6 +368,7 @@
     },
     {
       "id": "avaliacao-01-banco-dados",
+      "planMestraCode": "BDD-2DDS-A1",
       "year": "2º Ano",
       "subject": "Banco de Dados",
       "allowedClasses": ["2º Ano A", "2º Ano B"],
@@ -454,6 +458,7 @@
     },
     {
       "id": "atividade-01-design-interfaces",
+      "planMestraCode": "DIU-2DDS-A1",
       "year": "2º Ano",
       "subject": "Design de Interfaces e Usabilidade",
       "allowedClasses": ["2º Ano A", "2º Ano B", "2º Ano C"],

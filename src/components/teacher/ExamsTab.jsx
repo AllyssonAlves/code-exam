@@ -215,6 +215,11 @@ export function ExamsTab({ years, exams, onUpdateCatalog }) {
                       Tela cheia
                     </span>
                   )}
+                  {exam.planMestraCode && (
+                    <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 font-mono font-semibold text-emerald-700 dark:text-emerald-300">
+                      Plan Mestra: {exam.planMestraCode}
+                    </span>
+                  )}
                 </div>
 
                 <h3 className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">

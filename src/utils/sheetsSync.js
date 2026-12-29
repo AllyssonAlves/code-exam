@@ -25,6 +25,7 @@ export async function pingWebhook(url) {
     return {
       ok: Boolean(data?.ok ?? true),
       spreadsheetName: data?.spreadsheetName || 'Planilha conectada',
+      hasSiteResponsesSheet: Boolean(data?.hasSiteResponsesSheet),
     };
   } catch (err) {
     return {

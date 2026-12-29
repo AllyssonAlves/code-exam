@@ -46,7 +46,7 @@ Todos os alunos de demonstração iniciam com a senha **`aluno123`**:
 
 ## Integração com a Planilha Mestra (Google Planilhas)
 
-O projeto inclui o script pronto em [`google-apps-script/Code.gs`](google-apps-script/Code.gs) para enviar automaticamente uma cópia de todas as notas e respostas para sua planilha **Plan Mestra DDS BT** (aba `Notas_CodeExam`) e exibi-las também na aba **Notas & Entregas** do Painel do Professor:
+O projeto inclui o script pronto em [`google-apps-script/Code.gs`](google-apps-script/Code.gs) para enviar automaticamente uma cópia de todas as notas e respostas para sua planilha **Plan Mestra DDS BT** (gravando o histórico completo na aba `Notas_CodeExam` e, quando a prova possui **Código na Plan Mestra DDS BT** como `LOG-1DDS-A1`, preenchendo automaticamente as colunas `A:E` da aba `Respostas do Site` entre as linhas 6 e 2005 sem sobrescrever as fórmulas de `F:J` para alimentar **Notas** e **Boletim**):
 
 1. Abra a planilha **Plan Mestra DDS BT** no Google Planilhas.
 2. Acesse **Extensões → Apps Script**.

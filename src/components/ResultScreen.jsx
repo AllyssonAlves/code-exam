@@ -46,6 +46,7 @@ export function ResultScreen({
       recordId ||
       `${exam.id}__${(studentEmail || studentName).trim().toLowerCase()}__${finishedAt}`,
     examId: exam.id,
+    planMestraCode: exam.planMestraCode ?? '',
     examTitle: exam.title,
     year: exam.year ?? studentYear ?? '',
     subject: exam.subject ?? '',
@@ -78,9 +79,14 @@ export function ResultScreen({
     setSubmitStatus('sending');
     setSubmitMessage('');
     try {
-      await submitResultToWebhook(targetWebhook, payload);
+      const res = await submitResultToWebhook(targetWebhook, payload);
       setSubmitStatus('sent');
-      setSubmitMessage('Cópia do resultado enviada com sucesso para a Plan Mestra / API configurada.');
+      const syncedSite = Boolean(res?.data?.syncedToSiteResponses);
+      setSubmitMessage(
+        syncedSite
+          ? 'Cópia enviada com sucesso para a Plan Mestra (Notas_CodeExam + Respostas do Site / Boletim).'
+          : 'Cópia do resultado enviada com sucesso para a Plan Mestra / API configurada.'
+      );
     } catch (err) {
       setSubmitStatus('error');
       setSubmitMessage(
