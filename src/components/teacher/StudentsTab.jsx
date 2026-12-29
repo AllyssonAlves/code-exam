@@ -18,12 +18,14 @@ import {
   X,
 } from 'lucide-react';
 import { generateReadablePassword, hashPassword } from '../../utils/crypto';
+import { fetchStudentsFromWebhook } from '../../utils/sheetsSync';
 import { downloadJsonFile } from '../../utils/store';
 
 export function StudentsTab({
   years,
   students,
   submissions = {},
+  webhookUrl = '',
   onUpdateStudents,
   onClearStudentSubmissions,
 }) {
@@ -43,8 +45,87 @@ export function StudentsTab({
   const [bulkText, setBulkText] = useState('');
   const [bulkResults, setBulkResults] = useState(null);
   const [bulkError, setBulkError] = useState('');
+  const [syncStudentsMsg, setSyncStudentsMsg] = useState({ tone: '', text: '' });
+  const [isSyncingStudents, setIsSyncingStudents] = useState(false);
 
   const fileInputRef = useRef(null);
+
+  const handleSyncStudentsFromSheet = async () => {
+    const cleanUrl = (webhookUrl || '').trim();
+    if (!cleanUrl) return;
+    setIsSyncingStudents(true);
+    setSyncStudentsMsg({ tone: '', text: '' });
+    try {
+      const sheetStudents = await fetchStudentsFromWebhook(cleanUrl);
+      const defaultHash = await hashPassword('aluno123');
+      const byEmail = new Map(
+        students.map((s) => [String(s.email || '').trim().toLowerCase(), s])
+      );
+
+      let added = 0;
+      let updated = 0;
+      const merged = [...students];
+
+      for (const remote of sheetStudents) {
+        const email = String(remote.email || '').trim().toLowerCase();
+        if (!email || !email.includes('@')) continue;
+        const name = String(remote.name || '').trim();
+        const className = String(remote.className || '2DDS').trim();
+        const year =
+          String(remote.year || '').trim() ||
+          (className.startsWith('1')
+            ? '1º Ano'
+            : className.startsWith('3')
+              ? '3º Ano'
+              : '2º Ano');
+        const active = remote.active !== false;
+
+        const existing = byEmail.get(email);
+        if (existing) {
+          const idx = merged.findIndex((s) => s.id === existing.id);
+          if (idx >= 0) {
+            merged[idx] = {
+              ...existing,
+              name: name || existing.name,
+              year,
+              className,
+              active,
+            };
+            updated += 1;
+          }
+        } else {
+          const created = {
+            id: `stu-${remote.registration || Date.now()}-${added}`,
+            name: name || email.split('@')[0],
+            email,
+            year,
+            className,
+            passwordHash: defaultHash,
+            active,
+            createdAt: new Date().toISOString(),
+          };
+          merged.push(created);
+          byEmail.set(email, created);
+          added += 1;
+        }
+      }
+
+      onUpdateStudents(merged);
+      setSyncStudentsMsg({
+        tone: 'success',
+        text: `Sincronizado com Plan Mestra: ${added} aluno(s) novo(s) (senha inicial "aluno123") e ${updated} atualizado(s).`,
+      });
+    } catch (err) {
+      setSyncStudentsMsg({
+        tone: 'error',
+        text: `Erro ao sincronizar alunos: ${
+          err instanceof Error ? err.message : 'erro de rede'
+        }`,
+      });
+    } finally {
+      setIsSyncingStudents(false);
+    }
+  };
 
   const allClassesForFilter = useMemo(() => {
     if (filterYear === 'ALL') {
@@ -318,6 +399,18 @@ export function StudentsTab({
   return (
     <div className="space-y-5">
       {/* Banner com última credencial gerada/resetada */}
+      {syncStudentsMsg.text && (
+        <div
+          className={`rounded-xl border px-4 py-2.5 text-xs font-medium ${
+            syncStudentsMsg.tone === 'error'
+              ? 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400'
+              : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+          }`}
+        >
+          {syncStudentsMsg.text}
+        </div>
+      )}
+
       {latestCredentialSlip && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3.5 text-xs">
           <div className="space-y-0.5">
@@ -394,6 +487,19 @@ export function StudentsTab({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {(webhookUrl || '').trim() && (
+            <button
+              type="button"
+              onClick={handleSyncStudentsFromSheet}
+              disabled={isSyncingStudents}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/20 disabled:opacity-60 dark:text-emerald-300"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${isSyncingStudents ? 'animate-spin' : ''}`}
+              />
+              Sincronizar Alunos da Plan Mestra
+            </button>
+          )}
           <input
             ref={fileInputRef}
             type="file"

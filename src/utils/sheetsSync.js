@@ -86,6 +86,24 @@ export async function fetchResultsFromWebhook(url) {
   return Array.isArray(data?.results) ? data.results : [];
 }
 
+export async function fetchStudentsFromWebhook(url) {
+  const cleanUrl = (url || '').trim();
+  if (!cleanUrl) return [];
+
+  const separator = cleanUrl.includes('?') ? '&' : '?';
+  const response = await fetch(`${cleanUrl}${separator}action=students`, {
+    method: 'GET',
+  });
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+  const data = await response.json();
+  if (data && data.ok === false) {
+    throw new Error(data.error || 'Erro ao buscar alunos da planilha.');
+  }
+  return Array.isArray(data?.students) ? data.students : [];
+}
+
 export async function updateGradeInWebhook(url, updatePayload) {
   const cleanUrl = (url || '').trim();
   if (!cleanUrl) return { ok: false, skipped: true };

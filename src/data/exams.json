@@ -3,25 +3,40 @@
     {
       "id": "1º Ano",
       "label": "1º Ano",
-      "classes": ["1º Ano A", "1º Ano B", "1º Ano C"],
-      "subjects": ["Informática Básica", "Lógica de Programação"]
+      "classes": ["1DDS", "1º Ano A", "1º Ano B", "1º Ano C"],
+      "subjects": [
+        "Planejamento de Carreira",
+        "Informática Básica",
+        "Lógica de Programação",
+        "Redes de Computadores",
+        "Arquitetura e Manutenção de Computadores"
+      ]
     },
     {
       "id": "2º Ano",
       "label": "2º Ano",
-      "classes": ["2º Ano A", "2º Ano B", "2º Ano C"],
+      "classes": ["2DDS", "2º Ano A", "2º Ano B", "2º Ano C"],
       "subjects": [
         "Programação Web",
         "Análise e Projeto de Sistemas",
         "Banco de Dados",
-        "Design de Interfaces e Usabilidade"
+        "Design de Interfaces e Usabilidade",
+        "Gestão de Startups",
+        "Programação Orientada a Objetos (Python)",
+        "Gestão de Startups II"
       ]
     },
     {
       "id": "3º Ano",
       "label": "3º Ano",
-      "classes": ["3º Ano A", "3º Ano B", "3º Ano C"],
-      "subjects": ["Algoritmos e Complexidade", "Desenvolvimento Web e APIs"]
+      "classes": ["3DDS", "3º Ano A", "3º Ano B", "3º Ano C"],
+      "subjects": [
+        "Gestão de Startups III",
+        "Desenvolvimento de Aplicações para Dispositivos Móveis",
+        "Qualidade e Testes de Software",
+        "Algoritmos e Complexidade",
+        "Desenvolvimento Web e APIs"
+      ]
     }
   ],
   "exams": [
@@ -30,7 +45,7 @@
       "planMestraCode": "LOG-1DDS-A1",
       "year": "1º Ano",
       "subject": "Lógica de Programação",
-      "allowedClasses": ["1º Ano A", "1º Ano B"],
+      "allowedClasses": ["1DDS", "1º Ano A", "1º Ano B"],
       "title": "Avaliação 01 – Lógica e Python",
       "subtitle": "Fundamentos de algoritmos, estruturas de repetição, tipos de dados e funções em Python.",
       "durationMinutes": 45,
@@ -177,7 +192,7 @@
       "planMestraCode": "INF-1DDS-A1",
       "year": "1º Ano",
       "subject": "Informática Básica",
-      "allowedClasses": ["1º Ano A", "1º Ano B", "1º Ano C"],
+      "allowedClasses": ["1DDS", "1º Ano A", "1º Ano B", "1º Ano C"],
       "published": true,
       "title": "Avaliação 01 – Informática Básica e Sistemas",
       "subtitle": "Representação binária, hardware, memória e sistemas operacionais.",
@@ -242,7 +257,7 @@
       "planMestraCode": "WEB-2DDS-A1",
       "year": "2º Ano",
       "subject": "Programação Web",
-      "allowedClasses": ["2º Ano A", "2º Ano B", "2º Ano C"],
+      "allowedClasses": ["2DDS", "2º Ano A", "2º Ano B", "2º Ano C"],
       "published": true,
       "title": "Avaliação 01 – Lógica Web e Python",
       "subtitle": "Manipulação de coleções, fatiamento e processamento de texto em Python.",
@@ -371,7 +386,7 @@
       "planMestraCode": "BDD-2DDS-A1",
       "year": "2º Ano",
       "subject": "Banco de Dados",
-      "allowedClasses": ["2º Ano A", "2º Ano B"],
+      "allowedClasses": ["2DDS", "2º Ano A", "2º Ano B"],
       "title": "Avaliação 01 – Modelagem Relacional e SQL",
       "subtitle": "Chaves primárias, estrangeiras e consultas básicas em SQL.",
       "durationMinutes": 35,
@@ -461,7 +476,7 @@
       "planMestraCode": "DIU-2DDS-A1",
       "year": "2º Ano",
       "subject": "Design de Interfaces e Usabilidade",
-      "allowedClasses": ["2º Ano A", "2º Ano B", "2º Ano C"],
+      "allowedClasses": ["2DDS", "2º Ano A", "2º Ano B", "2º Ano C"],
       "published": true,
       "title": "Atividade 01 – Usabilidade e Prototipação",
       "subtitle": "Análise de wireframes, hierarquia visual e heurísticas de Nielsen.",
@@ -505,7 +520,7 @@
       "id": "avaliacao-01-algoritmos-3ano",
       "year": "3º Ano",
       "subject": "Algoritmos e Complexidade",
-      "allowedClasses": ["3º Ano A", "3º Ano B", "3º Ano C"],
+      "allowedClasses": ["3DDS", "3º Ano A", "3º Ano B", "3º Ano C"],
       "published": false,
       "title": "Avaliação 01 – Recursividade, Big-O e Filtragem",
       "subtitle": "Análise assintótica, recursão e manipulação eficiente de listas em Python.",
@@ -594,7 +609,7 @@
       "id": "avaliacao-01-web-apis",
       "year": "3º Ano",
       "subject": "Desenvolvimento Web e APIs",
-      "allowedClasses": ["3º Ano A", "3º Ano B"],
+      "allowedClasses": ["3DDS", "3º Ano A", "3º Ano B"],
       "published": false,
       "title": "Avaliação 01 – HTTP, REST APIs e Git",
       "subtitle": "Protocolo HTTP, códigos de status, JSON e versionamento com Git.",

@@ -132,6 +132,7 @@ export function TeacherDashboard({
             years={years}
             students={students}
             submissions={submissions}
+            webhookUrl={settings.webhookUrl}
             onUpdateStudents={onUpdateStudents}
             onClearStudentSubmissions={onClearStudentSubmissions}
           />

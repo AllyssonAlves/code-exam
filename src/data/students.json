@@ -1,41 +1,401 @@
 {
   "students": [
     {
+      "id": "stu-3176334",
+      "name": "ANA CLARA LIMA SALES",
+      "email": "ana.sales249@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3158696",
+      "name": "ANA HIZADORA DA SILVA ALVES",
+      "email": "ana.alves1033@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-4104474",
+      "name": "ANA VITORIA GOMES BEZERRA",
+      "email": "ana.bezerra399@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3147911",
+      "name": "ANTONIO MARCIO GOMES DA SILVA FILHO",
+      "email": "antonio.filho1156@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-5389582",
+      "name": "CARLOS EDUARDO DE SOUSA TAVARES",
+      "email": "carlos.tavares32@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3157279",
+      "name": "CARLOS HENRIQUE DE OLIVEIRA CARLOS",
+      "email": "carlos.carlos3@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3386581",
+      "name": "DEBORA AIRES GOMES",
+      "email": "debora.gomes28@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3386585",
+      "name": "DEYVISON ROCHA ALBUQUERQUE",
+      "email": "deyvison.albuquerque@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3536604",
+      "name": "EMILY NAIRA FERREIRA DO NASCIMENTO",
+      "email": "emily.nascimento34@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3176329",
+      "name": "ERIC BRAWLLAN DE CASTRO RODRIGUES",
+      "email": "eric.castro6@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-2861171",
+      "name": "FRANCISCO ABRAAO DO NASCIMENTO VIDAL",
+      "email": "francisco.vidal33@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3163532",
+      "name": "FRANCISCO LAZARO DIAS CLARINDO DO NASCIMENTO GUILHERME",
+      "email": "francisco.guilherme13@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3184455",
+      "name": "FRANCISCO LUCAS CLEMENTE DA SILVA",
+      "email": "francisco.silva11947@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3187849",
+      "name": "FRANCISCO VINICIUS CANDIDO ANDRADE",
+      "email": "francisco.andrade341@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3159525",
+      "name": "GILDO DAVID ALBERTO TRAJANO",
+      "email": "gildo.trajano@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3168343",
+      "name": "GLENDHA HEMANOELLY GOMES DOS SANTOS",
+      "email": "glendha.santos2@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3182367",
+      "name": "GUSTAVO ALMEIDA LIBERATO",
+      "email": "gustavo.liberato@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3230540",
+      "name": "ITALO DE SOUZA DOS SANTOS",
+      "email": "italo.santos142@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3159262",
+      "name": "JANYCE VITORIA PIRES COSTA",
+      "email": "janyce.costa@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3535818",
+      "name": "JHONATA RAYZO DA SILVA INACIO",
+      "email": "jhonata.inacio@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3386628",
+      "name": "JOAO VICTOR CAVALCANTE DO NASCIMENTO",
+      "email": "joao.nascimento962@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3173497",
+      "name": "JOSE EDUARDO VIEIRA DE OLIVEIRA SANTOS",
+      "email": "jose.santos2102@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3149400",
+      "name": "KAILANE MATIAS FERNANDES",
+      "email": "kailane.fernandes1@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3158661",
+      "name": "KAROLYNE VITORIA SOUSA RIBEIRO",
+      "email": "karolyne.ribeiro1@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3175455",
+      "name": "KELLYSON PEREIRA GOMES",
+      "email": "kellyson.gomes@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3356233",
+      "name": "LUANE SOUZA FIRMINO",
+      "email": "luane.firmino@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3163645",
+      "name": "MARIA ALYCIA RODRIGUES COSTA",
+      "email": "maria.costa2392@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3239945",
+      "name": "MARIA ANDRESSA RICARDO SOUSA COELHO",
+      "email": "maria.coelho226@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3160714",
+      "name": "MARIA EDUARDA SANTOS DE OLIVEIRA",
+      "email": "maria.oliveira4798@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3631960",
+      "name": "MARIA HELOIZA SOUZA DOS SANTOS",
+      "email": "maria.santos6982@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3230568",
+      "name": "MARIO EDUARDO DOS SANTOS ALVES INACIO",
+      "email": "mario.inacio@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-2861154",
+      "name": "MATHEUS MAGALHAES BARBOSA",
+      "email": "matheus.barbosa49@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3159401",
+      "name": "PEDRO RONEY LINHARES LEMOS",
+      "email": "pedro.lemos27@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3160876",
+      "name": "RAISSA ARYADINE XAVIER SILVA",
+      "email": "raissa.silva316@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3158776",
+      "name": "RAYRON JOSE DE SOUSA OLIVEIRA",
+      "email": "rayron.oliveira@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3231748",
+      "name": "THIFANNY KEROLY FERNANDES MONTE",
+      "email": "thifanny.monte@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3522278",
+      "name": "NAIA ADRIANA NASCIMENTO SILVA",
+      "email": "naia.silva@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
+      "id": "stu-3158779",
+      "name": "WESLEY NEYMAR LINHARES CANDIDO",
+      "email": "wesley.candido4@aluno.ce.gov.br",
+      "year": "2º Ano",
+      "className": "2DDS",
+      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
+      "active": true,
+      "createdAt": "2026-12-28T18:00:00.000Z"
+    },
+    {
       "id": "stu-1a-01",
-      "name": "Maria Clara Oliveira",
+      "name": "Maria Clara Oliveira (Demo 1º Ano)",
       "email": "maria.oliveira@aluno.ce.gov.br",
       "year": "1º Ano",
-      "className": "1º Ano A",
-      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
-      "active": true,
-      "createdAt": "2026-12-28T18:00:00.000Z"
-    },
-    {
-      "id": "stu-1c-01",
-      "name": "João Pedro Santos",
-      "email": "joao.santos@aluno.ce.gov.br",
-      "year": "1º Ano",
-      "className": "1º Ano C",
-      "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
-      "active": true,
-      "createdAt": "2026-12-28T18:00:00.000Z"
-    },
-    {
-      "id": "stu-2a-01",
-      "name": "Lucas Gabriel Ferreira",
-      "email": "lucas.ferreira@aluno.ce.gov.br",
-      "year": "2º Ano",
-      "className": "2º Ano A",
+      "className": "1DDS",
       "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
       "active": true,
       "createdAt": "2026-12-28T18:00:00.000Z"
     },
     {
       "id": "stu-3a-01",
-      "name": "Ana Beatriz Costa",
+      "name": "Ana Beatriz Costa (Demo 3º Ano)",
       "email": "ana.costa@aluno.ce.gov.br",
       "year": "3º Ano",
-      "className": "3º Ano A",
+      "className": "3DDS",
       "passwordHash": "fd5675ae2e933b4070e682938203dcbb978966909cf03f3d9c4f271ad1b3107b",
       "active": true,
       "createdAt": "2026-12-28T18:00:00.000Z"
