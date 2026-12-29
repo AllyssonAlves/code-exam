@@ -220,9 +220,15 @@ export function ExamsTab({ years, exams, onUpdateCatalog }) {
                       Plan Mestra: {exam.planMestraCode}
                     </span>
                   )}
+                  {exam.examPeriod && (
+                    <span className="rounded-md bg-zinc-100 px-2 py-0.5 font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                      {exam.examPeriod}
+                    </span>
+                  )}
                   {exam.examCategory && (
                     <span className="rounded-md bg-violet-500/10 px-2 py-0.5 font-semibold text-violet-700 dark:text-violet-300">
                       {exam.examCategory}
+                      {exam.sumWithQualitative ? ` (soma até ${exam.qualitativeMaxPoints ?? 4} pts)` : ''}
                     </span>
                   )}
                 </div>

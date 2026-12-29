@@ -276,6 +276,7 @@ function doGet(e) {
         examTitle: String(getVal(r, 'Avaliação', 5) || ''),
         examId: String(getVal(r, 'ID Avaliação', 6) || ''),
         planMestraCode: planCodeVal,
+        examPeriod: String((parsedPayload && parsedPayload.examPeriod) || ''),
         examCategory: String((parsedPayload && parsedPayload.examCategory) || ''),
         studentName: String(getVal(r, 'Aluno', 8) || ''),
         studentEmail: String(getVal(r, 'E-mail Institucional', 9) || ''),
@@ -360,12 +361,30 @@ function doPost(e) {
               ? rows[i][col['Data/Hora Envio']]
               : '');
 
+          const isQualSum = Boolean(
+            data.sumWithQualitative ||
+              (data.payload && data.payload.score && data.payload.score.sumWithQualitative)
+          );
+          const qualEarned =
+            data.finalQualitativeGrade !== undefined && data.finalQualitativeGrade !== null
+              ? Number(data.finalQualitativeGrade)
+              : isQualSum &&
+                  data.qualitativeContribution !== undefined &&
+                  data.qualitativeContribution !== null
+                ? Number(data.qualitativeContribution)
+                : Number(data.earnedPoints || 0);
+          const qualTotal =
+            isQualSum ||
+            (data.finalQualitativeGrade !== undefined && data.finalQualitativeGrade !== null)
+              ? 10
+              : targetTotal;
+
           const siteRes = upsertSiteResponseRow(ss, {
             finishedAt: targetDate,
             studentEmail: targetEmail,
             planMestraCode: targetPlanCode,
-            earnedPoints: data.earnedPoints,
-            totalPoints: targetTotal,
+            earnedPoints: qualEarned,
+            totalPoints: qualTotal,
             allowUpdateExisting: true,
           });
 
@@ -430,12 +449,19 @@ function doPost(e) {
     });
     sheet.appendRow(newRow);
 
+    const isQualSumNew = Boolean(score.sumWithQualitative);
+    const siteEarnedNew =
+      isQualSumNew && score.qualitativeContribution !== null && score.qualitativeContribution !== undefined
+        ? Number(score.qualitativeContribution)
+        : Number(score.earnedPoints || 0);
+    const siteTotalNew = isQualSumNew ? 10 : Number(score.totalPoints || 0);
+
     const siteRes = upsertSiteResponseRow(ss, {
       finishedAt: data.finishedAt,
       studentEmail: data.studentEmail,
       planMestraCode: planMestraCode,
-      earnedPoints: score.earnedPoints,
-      totalPoints: score.totalPoints,
+      earnedPoints: siteEarnedNew,
+      totalPoints: siteTotalNew,
       allowUpdateExisting: false,
     });
 

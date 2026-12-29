@@ -28,6 +28,7 @@ export function ResultsTab({
   const [syncState, setSyncState] = useState({ status: 'idle', message: '' });
   const [selectedRecord, setSelectedRecord] = useState(null);
   const [manualScores, setManualScores] = useState({});
+  const [behaviorBonus, setBehaviorBonus] = useState('');
   const [isSavingGrade, setIsSavingGrade] = useState(false);
 
   const handleSyncFromSheets = async () => {
@@ -127,6 +128,12 @@ export function ResultsTab({
       }
     }
     setManualScores(initialScores);
+    setBehaviorBonus(
+      record.payload?.score?.behaviorBonus !== undefined &&
+        record.payload?.score?.behaviorBonus !== null
+        ? String(record.payload.score.behaviorBonus)
+        : ''
+    );
   };
 
   const handleSaveManualGrades = async () => {
@@ -158,22 +165,43 @@ export function ResultsTab({
       const percentage = totalPoints > 0 ? Math.round((earnedPoints / totalPoints) * 100) : 0;
       const grade10 = totalPoints > 0 ? Number(((earnedPoints / totalPoints) * 10).toFixed(1)) : 0;
 
+      const scoreObj = selectedRecord.payload.score || {};
+      const sumQual = Boolean(scoreObj.sumWithQualitative);
+      const qualMax = sumQual ? Number(scoreObj.qualitativeMaxPoints ?? 4) : null;
+      const qualContribution =
+        sumQual && totalPoints > 0
+          ? Number(((earnedPoints / totalPoints) * qualMax).toFixed(1))
+          : null;
+      const bonusNum =
+        behaviorBonus !== '' ? Math.min(10, Math.max(0, Number(behaviorBonus) || 0)) : null;
+      const finalQualGrade =
+        bonusNum !== null
+          ? Number(
+              Math.min(10, (qualContribution !== null ? qualContribution : grade10) + bonusNum).toFixed(1)
+            )
+          : qualContribution;
+
       const updatedPayload = {
         ...selectedRecord.payload,
         score: {
-          ...selectedRecord.payload.score,
+          ...scoreObj,
           earnedPoints,
           totalPoints,
           grade10,
           percentage,
           hasManualQuestions: false,
+          ...(qualContribution !== null ? { qualitativeContribution: qualContribution } : {}),
+          ...(bonusNum !== null ? { behaviorBonus: bonusNum, finalQualitativeGrade: finalQualGrade } : {}),
         },
         questions: updatedQuestions,
       };
 
+      const effectiveGrade10 =
+        bonusNum !== null ? finalQualGrade : grade10;
+
       const updatedRecord = {
         ...selectedRecord,
-        grade10,
+        grade10: effectiveGrade10,
         earnedPoints,
         totalPoints,
         percentage,
@@ -187,10 +215,14 @@ export function ResultsTab({
       if ((webhookUrl || '').trim()) {
         await updateGradeInWebhook(webhookUrl, {
           recordId: updatedRecord.recordId,
-          grade10,
+          grade10: effectiveGrade10,
           earnedPoints,
           totalPoints,
           percentage,
+          sumWithQualitative: sumQual,
+          qualitativeContribution: qualContribution,
+          behaviorBonus: bonusNum,
+          finalQualitativeGrade: finalQualGrade,
           studentEmail: updatedRecord.studentEmail,
           planMestraCode:
             updatedRecord.planMestraCode || updatedRecord.payload?.planMestraCode || '',
@@ -526,6 +558,35 @@ export function ResultsTab({
                 </div>
               </div>
 
+              {(selectedRecord.examCategory || selectedRecord.payload?.examCategory) ===
+                'Qualitativa' && (
+                <div className="rounded-xl border border-violet-500/30 bg-violet-500/[0.06] p-4 space-y-2">
+                  <div className="font-semibold text-violet-800 dark:text-violet-300">
+                    Soma com Nota Qualitativa (Comportamento / Participação)
+                  </div>
+                  <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
+                    {selectedRecord.payload?.score?.sumWithQualitative
+                      ? `Esta prova vale até ${selectedRecord.payload?.score?.qualitativeMaxPoints ?? 4} pts (contribuição atual: ${selectedRecord.payload?.score?.qualitativeContribution ?? 0} pts). Informe abaixo os pontos de comportamento/participação para somar até 10,0 (ou lance direto na coluna Comport. Qualit. da Plan Mestra).`
+                      : 'Informe pontos extras de comportamento/participação para somar com a nota desta avaliação qualitativa (teto 10,0).'}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <label className="font-medium text-zinc-700 dark:text-zinc-300">
+                      + Comportamento / Participação (0 a 10):
+                    </label>
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="0"
+                      max="10"
+                      value={behaviorBonus}
+                      onChange={(e) => setBehaviorBonus(e.target.value)}
+                      placeholder="Ex.: 5.5"
+                      className="w-24 rounded-lg border border-violet-300 bg-white px-2.5 py-1 font-mono text-xs dark:border-violet-700 dark:bg-zinc-950"
+                    />
+                  </div>
+                </div>
+              )}
+
               {(selectedRecord.payload?.questions ?? []).map((q, idx) => (
                 <div
                   key={q.questionId}
@@ -620,7 +681,9 @@ export function ResultsTab({
                 >
                   Fechar
                 </button>
-                {Object.keys(manualScores).length > 0 && (
+                {(Object.keys(manualScores).length > 0 ||
+                  (selectedRecord.examCategory || selectedRecord.payload?.examCategory) ===
+                    'Qualitativa') && (
                   <button
                     type="button"
                     disabled={isSavingGrade}

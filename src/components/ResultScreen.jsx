@@ -47,6 +47,7 @@ export function ResultScreen({
       `${exam.id}__${(studentEmail || studentName).trim().toLowerCase()}__${finishedAt}`,
     examId: exam.id,
     planMestraCode: exam.planMestraCode ?? '',
+    examPeriod: exam.examPeriod ?? '1º Período',
     examCategory: exam.examCategory ?? 'Parcial',
     examTitle: exam.title,
     year: exam.year ?? studentYear ?? '',
@@ -67,6 +68,9 @@ export function ResultScreen({
       hasManualQuestions: result.hasManualQuestions,
       grade10: result.grade10,
       percentage: result.percentage,
+      sumWithQualitative: result.sumWithQualitative,
+      qualitativeMaxPoints: result.qualitativeMaxPoints,
+      qualitativeContribution: result.qualitativeContribution,
     },
     antiCheat: {
       tabSwitchCount: tabSwitchLog.length,
@@ -211,6 +215,12 @@ export function ResultScreen({
                   {result.hasManualQuestions ? result.autoGradablePoints : result.totalPoints} pts (
                   {result.percentage}%)
                 </div>
+                {result.sumWithQualitative && result.qualitativeContribution !== null && (
+                  <div className="mt-1 text-[11px] font-semibold text-violet-600 dark:text-violet-300">
+                    Soma Qualitativa: +{result.qualitativeContribution.toFixed(1)} /{' '}
+                    {result.qualitativeMaxPoints} pts
+                  </div>
+                )}
               </div>
             </div>
           </div>

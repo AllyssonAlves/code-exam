@@ -173,6 +173,16 @@ export function calculateExamResult({ exam, answers, codeTestResults }) {
   const percentage = denominator > 0 ? Math.round((roundedEarned / denominator) * 100) : 0;
   const grade10 = denominator > 0 ? Number(((roundedEarned / denominator) * 10).toFixed(1)) : 0;
 
+  const sumWithQualitative =
+    exam.examCategory === 'Qualitativa' && Boolean(exam.sumWithQualitative);
+  const qualitativeMaxPoints = sumWithQualitative
+    ? Math.min(10, Math.max(0.5, Number(exam.qualitativeMaxPoints ?? 4) || 4))
+    : null;
+  const qualitativeContribution =
+    sumWithQualitative && denominator > 0
+      ? Number(((roundedEarned / denominator) * qualitativeMaxPoints).toFixed(1))
+      : null;
+
   return {
     earnedPoints: roundedEarned,
     totalPoints,
@@ -180,6 +190,9 @@ export function calculateExamResult({ exam, answers, codeTestResults }) {
     hasManualQuestions,
     percentage,
     grade10,
+    sumWithQualitative,
+    qualitativeMaxPoints,
+    qualitativeContribution,
     questionResults,
   };
 }

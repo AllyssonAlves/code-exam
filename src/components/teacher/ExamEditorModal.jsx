@@ -151,7 +151,10 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
       return {
         ...initialExam,
         planMestraCode: initialExam.planMestraCode ?? '',
+        examPeriod: initialExam.examPeriod ?? '1º Período',
         examCategory: initialExam.examCategory ?? 'Parcial',
+        sumWithQualitative: Boolean(initialExam.sumWithQualitative),
+        qualitativeMaxPoints: initialExam.qualitativeMaxPoints ?? 4,
         instructionsText: (initialExam.instructions ?? []).join('\n'),
         questions: (initialExam.questions ?? []).map((q) => {
           if (q.type === 'coding') {
@@ -212,7 +215,10 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
     return {
       id: `prova-${Date.now()}`,
       planMestraCode: '',
+      examPeriod: '1º Período',
       examCategory: 'Parcial',
+      sumWithQualitative: false,
+      qualitativeMaxPoints: 4,
       year: defaultYear,
       subject: defaultYearObj?.subjects?.[0] ?? '',
       allowedClasses: defaultYearObj?.classes ?? [],
@@ -432,7 +438,14 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
     onSave({
       id: draft.id,
       planMestraCode: (draft.planMestraCode ?? '').trim().toUpperCase(),
+      examPeriod: (draft.examPeriod ?? '1º Período').trim() || '1º Período',
       examCategory: (draft.examCategory ?? 'Parcial').trim() || 'Parcial',
+      sumWithQualitative:
+        draft.examCategory === 'Qualitativa' && Boolean(draft.sumWithQualitative),
+      qualitativeMaxPoints:
+        draft.examCategory === 'Qualitativa' && draft.sumWithQualitative
+          ? Math.min(10, Math.max(0.5, Number(draft.qualitativeMaxPoints) || 4))
+          : null,
       year: draft.year,
       subject: draft.subject.trim(),
       allowedClasses: draft.allowedClasses,
@@ -513,51 +526,105 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
                     planMestraCode: e.target.value.toUpperCase(),
                   }))
                 }
-                placeholder="Ex.: LOG-1DDS-A1 (igual à coluna H da aba Avaliações)"
+                placeholder="Ex.: BDD-2DDS-A1 (A1/A4=Parcial, A2/A5=Qualit., A3/A6=Global)"
                 className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 font-mono text-xs text-zinc-900 outline-none focus:border-emerald-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
               />
               <datalist id="plan-mestra-codes">
-                <option value="PLC-1DDS-A1" />
                 <option value="INF-1DDS-A1" />
+                <option value="INF-1DDS-A2" />
+                <option value="INF-1DDS-A3" />
                 <option value="LOG-1DDS-A1" />
-                <option value="RED-1DDS-A1" />
-                <option value="ARQ-1DDS-A1" />
+                <option value="LOG-1DDS-A2" />
+                <option value="LOG-1DDS-A3" />
                 <option value="WEB-2DDS-A1" />
-                <option value="APS-2DDS-A1" />
+                <option value="WEB-2DDS-A2" />
+                <option value="WEB-2DDS-A3" />
                 <option value="BDD-2DDS-A1" />
+                <option value="BDD-2DDS-A2" />
+                <option value="BDD-2DDS-A3" />
                 <option value="DIU-2DDS-A1" />
-                <option value="GS1-2DDS-A1" />
+                <option value="DIU-2DDS-A2" />
+                <option value="DIU-2DDS-A3" />
+                <option value="APS-2DDS-A1" />
                 <option value="POO-2DDS-A1" />
-                <option value="GS2-2DDS-A1" />
-                <option value="GS3-3DDS-A1" />
-                <option value="MOB-3DDS-A1" />
-                <option value="QTS-3DDS-A1" />
               </datalist>
               <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
-                Vincula automaticamente a nota à coluna A1..A6 da aba{' '}
-                <strong>Notas</strong>, <strong>Respostas do Site</strong> e{' '}
-                <strong>Boletim</strong>.
+                Padrão da planilha por disciplina semestral: <code>A1/A4</code> Parcial ·{' '}
+                <code>A2/A5</code> Qualitativa (soma com comportamento) ·{' '}
+                <code>A3/A6</code> Global (peso maior).
               </p>
             </div>
 
-            <div>
-              <label className="mb-1 block font-medium text-zinc-700 dark:text-zinc-300">
-                Tipo da Avaliação (Referência)
-              </label>
-              <select
-                value={draft.examCategory ?? 'Parcial'}
-                onChange={(e) => setDraft((p) => ({ ...p, examCategory: e.target.value }))}
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-blue-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
-              >
-                <option value="Parcial">Parcial</option>
-                <option value="Bimestral">Bimestral</option>
-                <option value="Qualitativa">Qualitativa</option>
-                <option value="Recuperação">Recuperação</option>
-              </select>
-              <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
-                Identifica se a nota refere-se à Parcial, Bimestral ou Qualitativa.
-              </p>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1 block font-medium text-zinc-700 dark:text-zinc-300">
+                  Período
+                </label>
+                <select
+                  value={draft.examPeriod ?? '1º Período'}
+                  onChange={(e) => setDraft((p) => ({ ...p, examPeriod: e.target.value }))}
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-blue-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                >
+                  <option value="1º Período">1º Período</option>
+                  <option value="2º Período">2º Período</option>
+                  <option value="3º Período">3º Período</option>
+                  <option value="4º Período">4º Período</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-1 block font-medium text-zinc-700 dark:text-zinc-300">
+                  Tipo (Referência)
+                </label>
+                <select
+                  value={draft.examCategory ?? 'Parcial'}
+                  onChange={(e) => setDraft((p) => ({ ...p, examCategory: e.target.value }))}
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-blue-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                >
+                  <option value="Global">Global (Principal)</option>
+                  <option value="Parcial">Parcial</option>
+                  <option value="Qualitativa">Qualitativa</option>
+                  <option value="Recuperação">Recuperação</option>
+                </select>
+              </div>
             </div>
+
+            {draft.examCategory === 'Qualitativa' && (
+              <div className="rounded-xl border border-violet-500/30 bg-violet-500/[0.06] p-4 sm:col-span-2">
+                <label className="inline-flex cursor-pointer items-center gap-2 font-semibold text-violet-800 dark:text-violet-300">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(draft.sumWithQualitative)}
+                    onChange={(e) =>
+                      setDraft((p) => ({ ...p, sumWithQualitative: e.target.checked }))
+                    }
+                  />
+                  <span>Somar esta prova com a nota Qualitativa (comportamento / participação)</span>
+                </label>
+
+                {draft.sumWithQualitative && (
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                      Valor máximo desta prova na soma Qualitativa (0,5 a 10 pts):
+                    </label>
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="0.5"
+                      max="10"
+                      value={draft.qualitativeMaxPoints ?? 4}
+                      onChange={(e) =>
+                        setDraft((p) => ({ ...p, qualitativeMaxPoints: e.target.value }))
+                      }
+                      className="w-24 rounded-lg border border-violet-300 bg-white px-2.5 py-1.5 font-mono text-xs text-zinc-900 outline-none dark:border-violet-700 dark:bg-zinc-950 dark:text-zinc-100"
+                    />
+                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                      Ex.: 4,0 pts desta atividade somam com até 6,0 pts de comportamento (teto 10,0 na aba Notas/Boletim).
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
 
             <div>
               <label className="mb-1 block font-medium text-zinc-700 dark:text-zinc-300">

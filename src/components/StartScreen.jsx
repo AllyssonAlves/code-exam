@@ -530,9 +530,15 @@ export function StartScreen({
                                   <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                                     {exam.subject}
                                   </span>
+                                  {exam.examPeriod && (
+                                    <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                                      {exam.examPeriod}
+                                    </span>
+                                  )}
                                   {exam.examCategory && (
                                     <span className="rounded bg-violet-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-violet-700 dark:text-violet-300">
                                       {exam.examCategory}
+                                      {exam.sumWithQualitative ? ` (+Qualit. ${exam.qualitativeMaxPoints ?? 4} pts)` : ''}
                                     </span>
                                   )}
                                 </div>
@@ -582,9 +588,15 @@ export function StartScreen({
                           <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                             {selectedExam.subject}
                           </span>
+                          {selectedExam.examPeriod && (
+                            <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                              {selectedExam.examPeriod}
+                            </span>
+                          )}
                           {selectedExam.examCategory && (
                             <span className="rounded-md bg-violet-500/10 px-2 py-0.5 font-semibold text-violet-700 dark:text-violet-300">
                               {selectedExam.examCategory}
+                              {selectedExam.sumWithQualitative ? ` · Soma até ${selectedExam.qualitativeMaxPoints ?? 4} pts na Qualitativa` : ''}
                             </span>
                           )}
                         </div>
