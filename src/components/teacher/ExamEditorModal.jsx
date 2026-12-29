@@ -1,5 +1,15 @@
 import { useState } from 'react';
-import { Code2, HelpCircle, Plus, Trash2, X } from 'lucide-react';
+import {
+  Code2,
+  Database,
+  FileText,
+  Globe,
+  HelpCircle,
+  Image as ImageIcon,
+  Plus,
+  Trash2,
+  X,
+} from 'lucide-react';
 
 function createEmptyMcQuestion(idx) {
   return {
@@ -8,6 +18,8 @@ function createEmptyMcQuestion(idx) {
     title: 'Nova Questão Teórica',
     points: 2,
     prompt: 'Escreva o enunciado da questão aqui.',
+    imageUrl: '',
+    imageCaption: '',
     options: [
       { id: 'A', text: 'Alternativa A' },
       { id: 'B', text: 'Alternativa B' },
@@ -27,24 +39,107 @@ function createEmptyCodingQuestion(idx) {
     language: 'python',
     functionName: 'resolver',
     prompt: 'Implemente a função `resolver(x)` que retorna...',
+    imageUrl: '',
+    imageCaption: '',
     starterCode: 'def resolver(x):\n    pass\n',
     testCases: [
       {
         id: `tc-${Date.now()}-1`,
         description: 'Caso de teste 1',
-        args: [2],
-        expected: 4,
+        argsText: '[2]',
+        expectedText: '4',
         hidden: false,
       },
       {
         id: `tc-${Date.now()}-2`,
         description: 'Caso oculto',
-        args: [0],
-        expected: 0,
+        argsText: '[0]',
+        expectedText: '0',
         hidden: true,
       },
     ],
   };
+}
+
+function createEmptySqlQuestion(idx) {
+  return {
+    id: `q-${Date.now()}-${idx}`,
+    type: 'sql',
+    title: 'Nova Consulta SQL',
+    points: 3,
+    prompt: 'Escreva uma consulta SQL para listar os registros solicitados.',
+    imageUrl: '',
+    imageCaption: '',
+    schemaDescription: 'alunos(id, nome, nota)',
+    schemaSql:
+      "CREATE TABLE alunos (id INTEGER PRIMARY KEY, nome TEXT, nota REAL);\nINSERT INTO alunos VALUES (1, 'Ana', 8.5), (2, 'Bruno', 6.0), (3, 'Carla', 9.2);",
+    starterCode: 'SELECT nome, nota FROM alunos;\n',
+    testCases: [
+      {
+        id: `sqltc-${Date.now()}-1`,
+        description: 'Retorna alunos com nota >= 7',
+        expectedRowsText: '[["Carla",9.2],["Ana",8.5]]',
+        expectedColumnsText: '["nome","nota"]',
+        validationQuery: '',
+        hidden: false,
+      },
+    ],
+  };
+}
+
+function createEmptyWebQuestion(idx) {
+  return {
+    id: `q-${Date.now()}-${idx}`,
+    type: 'web',
+    title: 'Novo Desafio HTML/CSS/JS',
+    points: 3,
+    prompt: 'Implemente a página solicitada utilizando HTML, CSS e JavaScript.',
+    imageUrl: '',
+    imageCaption: '',
+    starterFiles: {
+      html: '<h1 id="titulo">Olá, Web!</h1>\n<button id="btn">Clique</button>\n',
+      css: 'body { font-family: sans-serif; }\n',
+      js: '// Escreva seu JavaScript aqui\n',
+    },
+    testCases: [
+      {
+        id: `webtc-${Date.now()}-1`,
+        description: 'Existe um título h1#titulo',
+        type: 'exists',
+        selector: 'h1#titulo',
+        expected: '',
+        attr: '',
+        hidden: false,
+      },
+    ],
+  };
+}
+
+function createEmptyEssayQuestion(idx) {
+  return {
+    id: `q-${Date.now()}-${idx}`,
+    type: 'essay',
+    title: 'Nova Questão Dissertativa',
+    points: 3,
+    prompt: 'Explique com suas palavras o conceito abordado.',
+    imageUrl: '',
+    imageCaption: '',
+  };
+}
+
+function getQuestionTypeLabel(type) {
+  switch (type) {
+    case 'coding':
+      return 'Programação Python';
+    case 'sql':
+      return 'Banco de Dados (SQL)';
+    case 'web':
+      return 'Sandbox Web (HTML/CSS/JS)';
+    case 'essay':
+      return 'Dissertativa';
+    default:
+      return 'Múltipla Escolha';
+  }
 }
 
 export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
@@ -56,14 +151,59 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
       return {
         ...initialExam,
         instructionsText: (initialExam.instructions ?? []).join('\n'),
-        questions: (initialExam.questions ?? []).map((q) => ({
-          ...q,
-          testCases: (q.testCases ?? []).map((tc) => ({
-            ...tc,
-            argsText: JSON.stringify(tc.args ?? []),
-            expectedText: JSON.stringify(tc.expected ?? null),
-          })),
-        })),
+        questions: (initialExam.questions ?? []).map((q) => {
+          if (q.type === 'coding') {
+            return {
+              ...q,
+              imageUrl: q.imageUrl ?? '',
+              imageCaption: q.imageCaption ?? '',
+              testCases: (q.testCases ?? []).map((tc) => ({
+                ...tc,
+                argsText: JSON.stringify(tc.args ?? []),
+                expectedText: JSON.stringify(tc.expected ?? null),
+              })),
+            };
+          }
+          if (q.type === 'sql') {
+            return {
+              ...q,
+              imageUrl: q.imageUrl ?? '',
+              imageCaption: q.imageCaption ?? '',
+              schemaDescription: q.schemaDescription ?? '',
+              schemaSql: q.schemaSql ?? '',
+              testCases: (q.testCases ?? []).map((tc) => ({
+                ...tc,
+                expectedRowsText: JSON.stringify(tc.expectedRows ?? []),
+                expectedColumnsText: JSON.stringify(tc.expectedColumns ?? []),
+                validationQuery: tc.validationQuery ?? '',
+              })),
+            };
+          }
+          if (q.type === 'web') {
+            return {
+              ...q,
+              imageUrl: q.imageUrl ?? '',
+              imageCaption: q.imageCaption ?? '',
+              starterFiles: q.starterFiles ?? {
+                html: q.starterHtml ?? '',
+                css: q.starterCss ?? '',
+                js: q.starterJs ?? '',
+              },
+              testCases: (q.testCases ?? []).map((tc) => ({
+                ...tc,
+                type: tc.type ?? 'exists',
+                selector: tc.selector ?? '',
+                expected: tc.expected ?? '',
+                attr: tc.attr ?? '',
+              })),
+            };
+          }
+          return {
+            ...q,
+            imageUrl: q.imageUrl ?? '',
+            imageCaption: q.imageCaption ?? '',
+          };
+        }),
       };
     }
 
@@ -130,6 +270,19 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
     }));
   };
 
+  const handleImageFileUpload = (qIdx, file) => {
+    if (!file) return;
+    if (file.size > 700 * 1024) {
+      setError('A imagem deve ter no máximo 700 KB para manter o arquivo leve no GitHub Pages.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      updateQuestion(qIdx, { imageUrl: String(reader.result ?? '') });
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!draft.title.trim()) {
@@ -149,10 +302,14 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
       return;
     }
 
-    // Valida e converte argsText / expectedText dos casos de teste
     const normalizedQuestions = [];
     for (let i = 0; i < draft.questions.length; i += 1) {
       const q = draft.questions[i];
+      const mediaFields = {
+        ...(q.imageUrl?.trim() ? { imageUrl: q.imageUrl.trim() } : {}),
+        ...(q.imageCaption?.trim() ? { imageCaption: q.imageCaption.trim() } : {}),
+      };
+
       if (q.type === 'multiple_choice') {
         normalizedQuestions.push({
           id: q.id,
@@ -160,8 +317,75 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
           title: q.title,
           points: Number(q.points) || 1,
           prompt: q.prompt,
+          ...mediaFields,
           options: q.options,
           correctOption: q.correctOption,
+        });
+      } else if (q.type === 'essay') {
+        normalizedQuestions.push({
+          id: q.id,
+          type: 'essay',
+          title: q.title,
+          points: Number(q.points) || 1,
+          prompt: q.prompt,
+          ...mediaFields,
+        });
+      } else if (q.type === 'sql') {
+        const parsedTests = [];
+        for (let t = 0; t < (q.testCases ?? []).length; t += 1) {
+          const tc = q.testCases[t];
+          try {
+            const expectedRows = JSON.parse(tc.expectedRowsText ?? '[]');
+            const expectedColumns = JSON.parse(tc.expectedColumnsText ?? '[]');
+            parsedTests.push({
+              id: tc.id,
+              description: tc.description,
+              expectedRows,
+              ...(Array.isArray(expectedColumns) && expectedColumns.length > 0
+                ? { expectedColumns }
+                : {}),
+              ...(tc.validationQuery?.trim()
+                ? { validationQuery: tc.validationQuery.trim() }
+                : {}),
+              hidden: Boolean(tc.hidden),
+            });
+          } catch {
+            setError(
+              `Questão ${i + 1}, Teste SQL ${t + 1}: JSON inválido nas linhas ou colunas esperadas.`
+            );
+            return;
+          }
+        }
+        normalizedQuestions.push({
+          id: q.id,
+          type: 'sql',
+          title: q.title,
+          points: Number(q.points) || 1,
+          prompt: q.prompt,
+          ...mediaFields,
+          schemaDescription: q.schemaDescription ?? '',
+          schemaSql: q.schemaSql ?? '',
+          starterCode: q.starterCode ?? '',
+          testCases: parsedTests,
+        });
+      } else if (q.type === 'web') {
+        normalizedQuestions.push({
+          id: q.id,
+          type: 'web',
+          title: q.title,
+          points: Number(q.points) || 1,
+          prompt: q.prompt,
+          ...mediaFields,
+          starterFiles: q.starterFiles ?? { html: '', css: '', js: '' },
+          testCases: (q.testCases ?? []).map((tc) => ({
+            id: tc.id,
+            description: tc.description,
+            type: tc.type || 'exists',
+            selector: tc.selector || '',
+            expected: tc.expected ?? '',
+            ...(tc.attr ? { attr: tc.attr } : {}),
+            hidden: Boolean(tc.hidden),
+          })),
         });
       } else {
         const parsedTests = [];
@@ -194,6 +418,7 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
           language: 'python',
           functionName: q.functionName.trim() || 'resolver',
           prompt: q.prompt,
+          ...mediaFields,
           starterCode: q.starterCode,
           testCases: parsedTests,
         });
@@ -228,7 +453,6 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
         onSubmit={handleSubmit}
         className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
       >
-        {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
           <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             {initialExam ? 'Editar Avaliação' : 'Nova Avaliação'}
@@ -242,7 +466,6 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
           </button>
         </div>
 
-        {/* Scrollable Body */}
         <div className="flex-1 space-y-6 overflow-y-auto p-6 text-xs">
           {/* Metadados da Prova */}
           <div className="grid gap-4 sm:grid-cols-2">
@@ -436,7 +659,7 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
               <h4 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                 Questões ({draft.questions.length})
               </h4>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
                   onClick={() =>
@@ -445,7 +668,7 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
                       questions: [...p.questions, createEmptyMcQuestion(p.questions.length + 1)],
                     }))
                   }
-                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
                 >
                   <HelpCircle className="h-3.5 w-3.5 text-indigo-500" />
                   + Múltipla Escolha
@@ -458,10 +681,49 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
                       questions: [...p.questions, createEmptyCodingQuestion(p.questions.length + 1)],
                     }))
                   }
-                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
                 >
                   <Code2 className="h-3.5 w-3.5 text-emerald-500" />
-                  + Programação Python
+                  + Python
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setDraft((p) => ({
+                      ...p,
+                      questions: [...p.questions, createEmptySqlQuestion(p.questions.length + 1)],
+                    }))
+                  }
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
+                >
+                  <Database className="h-3.5 w-3.5 text-amber-500" />
+                  + SQL
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setDraft((p) => ({
+                      ...p,
+                      questions: [...p.questions, createEmptyWebQuestion(p.questions.length + 1)],
+                    }))
+                  }
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
+                >
+                  <Globe className="h-3.5 w-3.5 text-blue-500" />
+                  + Web
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setDraft((p) => ({
+                      ...p,
+                      questions: [...p.questions, createEmptyEssayQuestion(p.questions.length + 1)],
+                    }))
+                  }
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
+                >
+                  <FileText className="h-3.5 w-3.5 text-purple-500" />
+                  + Dissertativa
                 </button>
               </div>
             </div>
@@ -473,7 +735,7 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-                    Q{qIdx + 1} · {q.type === 'coding' ? 'Programação Python' : 'Múltipla Escolha'}
+                    Q{qIdx + 1} · {getQuestionTypeLabel(q.type)}
                   </span>
                   <button
                     type="button"
@@ -509,7 +771,7 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-zinc-500">Enunciado (suporta ```python ... ```)</label>
+                  <label className="mb-1 block text-zinc-500">Enunciado (suporta ```código```)</label>
                   <textarea
                     rows={3}
                     value={q.prompt}
@@ -518,51 +780,82 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
                   />
                 </div>
 
-                {q.type === 'multiple_choice' ? (
-                  <div className="space-y-2">
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      {q.options.map((opt, optIdx) => (
-                        <div key={opt.id} className="flex items-center gap-2">
-                          <input
-                            type="radio"
-                            name={`correct-${q.id}`}
-                            checked={q.correctOption === opt.id}
-                            onChange={() => updateQuestion(qIdx, { correctOption: opt.id })}
-                            title="Marcar como correta"
-                          />
-                          <span className="font-bold">{opt.id}</span>
-                          <input
-                            type="text"
-                            value={opt.text}
-                            onChange={(e) => {
-                              const nextOpts = q.options.map((o, oi) =>
-                                oi === optIdx ? { ...o, text: e.target.value } : o
-                              );
-                              updateQuestion(qIdx, { options: nextOpts });
-                            }}
-                            className="flex-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs dark:border-zinc-800 dark:bg-zinc-900"
-                          />
-                        </div>
-                      ))}
-                    </div>
+                {/* Imagem / Diagrama opcional */}
+                <div className="grid gap-2 rounded-xl border border-zinc-200/80 bg-white/80 p-3 dark:border-zinc-800 dark:bg-zinc-900/50 sm:grid-cols-12">
+                  <div className="flex items-center gap-1.5 font-medium text-zinc-600 dark:text-zinc-300 sm:col-span-12">
+                    <ImageIcon className="h-3.5 w-3.5 text-blue-500" />
+                    <span>Imagem ou Diagrama (opcional)</span>
                   </div>
-                ) : (
-                  <div className="space-y-3">
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <div>
-                        <label className="mb-1 block text-zinc-500">Nome da função Python</label>
+                  <input
+                    type="text"
+                    placeholder="URL da imagem ou Data URI (https://...)"
+                    value={q.imageUrl ?? ''}
+                    onChange={(e) => updateQuestion(qIdx, { imageUrl: e.target.value })}
+                    className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-[11px] dark:border-zinc-800 dark:bg-zinc-950 sm:col-span-6"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Legenda do diagrama"
+                    value={q.imageCaption ?? ''}
+                    onChange={(e) => updateQuestion(qIdx, { imageCaption: e.target.value })}
+                    className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-[11px] dark:border-zinc-800 dark:bg-zinc-950 sm:col-span-4"
+                  />
+                  <label className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-zinc-200 px-2.5 py-1.5 text-[11px] font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800 sm:col-span-2">
+                    Enviar arq.
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        handleImageFileUpload(qIdx, e.target.files?.[0]);
+                        e.target.value = '';
+                      }}
+                      className="sr-only"
+                    />
+                  </label>
+                </div>
+
+                {q.type === 'multiple_choice' && (
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {q.options.map((opt, optIdx) => (
+                      <div key={opt.id} className="flex items-center gap-2">
+                        <input
+                          type="radio"
+                          name={`correct-${q.id}`}
+                          checked={q.correctOption === opt.id}
+                          onChange={() => updateQuestion(qIdx, { correctOption: opt.id })}
+                        />
+                        <span className="font-bold">{opt.id}</span>
                         <input
                           type="text"
-                          value={q.functionName}
-                          onChange={(e) => updateQuestion(qIdx, { functionName: e.target.value })}
-                          className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-900"
+                          value={opt.text}
+                          onChange={(e) => {
+                            const nextOpts = q.options.map((o, oi) =>
+                              oi === optIdx ? { ...o, text: e.target.value } : o
+                            );
+                            updateQuestion(qIdx, { options: nextOpts });
+                          }}
+                          className="flex-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs dark:border-zinc-800 dark:bg-zinc-900"
                         />
                       </div>
+                    ))}
+                  </div>
+                )}
+
+                {q.type === 'coding' && (
+                  <div className="space-y-3">
+                    <div>
+                      <label className="mb-1 block text-zinc-500">Nome da função Python</label>
+                      <input
+                        type="text"
+                        value={q.functionName}
+                        onChange={(e) => updateQuestion(qIdx, { functionName: e.target.value })}
+                        className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-900 sm:w-64"
+                      />
                     </div>
                     <div>
                       <label className="mb-1 block text-zinc-500">Código inicial</label>
                       <textarea
-                        rows={4}
+                        rows={3}
                         value={q.starterCode}
                         onChange={(e) => updateQuestion(qIdx, { starterCode: e.target.value })}
                         className="w-full rounded-lg border border-zinc-200 bg-white p-2.5 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-900"
@@ -571,7 +864,7 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="font-medium text-zinc-600 dark:text-zinc-300">
-                          Casos de Teste
+                          Casos de Teste Python
                         </span>
                         <button
                           type="button"
@@ -589,7 +882,7 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
                               ],
                             })
                           }
-                          className="inline-flex items-center gap-1 rounded border border-zinc-200 px-2 py-1 text-[11px] hover:bg-zinc-100 dark:border-zinc-800 dark:hover:bg-zinc-800"
+                          className="inline-flex items-center gap-1 rounded border border-zinc-200 px-2 py-1 text-[11px] hover:bg-zinc-100 dark:border-zinc-800"
                         >
                           <Plus className="h-3 w-3" />
                           Teste
@@ -614,7 +907,7 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
                           />
                           <input
                             type="text"
-                            placeholder="args JSON ex: [[1,2]]"
+                            placeholder="args JSON"
                             value={tc.argsText}
                             onChange={(e) => {
                               const next = q.testCases.map((item, ti) =>
@@ -665,6 +958,174 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
                     </div>
                   </div>
                 )}
+
+                {q.type === 'sql' && (
+                  <div className="space-y-3">
+                    <div>
+                      <label className="mb-1 block text-zinc-500">Resumo das tabelas (exibido ao aluno)</label>
+                      <input
+                        type="text"
+                        value={q.schemaDescription ?? ''}
+                        onChange={(e) => updateQuestion(qIdx, { schemaDescription: e.target.value })}
+                        className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-900"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-zinc-500">Script SQL inicial do banco (CREATE + INSERT)</label>
+                      <textarea
+                        rows={3}
+                        value={q.schemaSql ?? ''}
+                        onChange={(e) => updateQuestion(qIdx, { schemaSql: e.target.value })}
+                        className="w-full rounded-lg border border-zinc-200 bg-white p-2.5 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-900"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-zinc-500">SQL inicial no editor do aluno</label>
+                      <textarea
+                        rows={2}
+                        value={q.starterCode ?? ''}
+                        onChange={(e) => updateQuestion(qIdx, { starterCode: e.target.value })}
+                        className="w-full rounded-lg border border-zinc-200 bg-white p-2.5 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-900"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium text-zinc-600 dark:text-zinc-300">
+                          Casos de Teste SQL (expectedRows em JSON)
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateQuestion(qIdx, {
+                              testCases: [
+                                ...(q.testCases ?? []),
+                                {
+                                  id: `sqltc-${Date.now()}`,
+                                  description: 'Novo teste SQL',
+                                  expectedRowsText: '[]',
+                                  expectedColumnsText: '[]',
+                                  validationQuery: '',
+                                  hidden: false,
+                                },
+                              ],
+                            })
+                          }
+                          className="inline-flex items-center gap-1 rounded border border-zinc-200 px-2 py-1 text-[11px] hover:bg-zinc-100 dark:border-zinc-800"
+                        >
+                          <Plus className="h-3 w-3" />
+                          Teste SQL
+                        </button>
+                      </div>
+                      {(q.testCases ?? []).map((tc, tIdx) => (
+                        <div
+                          key={tc.id}
+                          className="grid items-center gap-2 rounded-lg border border-zinc-200 bg-white p-2 dark:border-zinc-800 dark:bg-zinc-900 sm:grid-cols-12"
+                        >
+                          <input
+                            type="text"
+                            placeholder="Descrição"
+                            value={tc.description}
+                            onChange={(e) => {
+                              const next = q.testCases.map((item, ti) =>
+                                ti === tIdx ? { ...item, description: e.target.value } : item
+                              );
+                              updateQuestion(qIdx, { testCases: next });
+                            }}
+                            className="rounded border border-zinc-200 px-2 py-1 text-[11px] dark:border-zinc-700 dark:bg-zinc-950 sm:col-span-4"
+                          />
+                          <input
+                            type="text"
+                            placeholder='expectedRows ex: [["Ana",8.5]]'
+                            value={tc.expectedRowsText}
+                            onChange={(e) => {
+                              const next = q.testCases.map((item, ti) =>
+                                ti === tIdx ? { ...item, expectedRowsText: e.target.value } : item
+                              );
+                              updateQuestion(qIdx, { testCases: next });
+                            }}
+                            className="rounded border border-zinc-200 px-2 py-1 font-mono text-[11px] dark:border-zinc-700 dark:bg-zinc-950 sm:col-span-5"
+                          />
+                          <label className="inline-flex items-center gap-1 text-[11px] sm:col-span-2">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(tc.hidden)}
+                              onChange={(e) => {
+                                const next = q.testCases.map((item, ti) =>
+                                  ti === tIdx ? { ...item, hidden: e.target.checked } : item
+                                );
+                                updateQuestion(qIdx, { testCases: next });
+                              }}
+                            />
+                            Oculto
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateQuestion(qIdx, {
+                                testCases: q.testCases.filter((_, ti) => ti !== tIdx),
+                              })
+                            }
+                            className="justify-self-end text-red-500 hover:text-red-400 sm:col-span-1"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {q.type === 'web' && (
+                  <div className="space-y-3">
+                    <div className="grid gap-2 sm:grid-cols-3">
+                      <div>
+                        <label className="mb-1 block text-zinc-500">HTML inicial</label>
+                        <textarea
+                          rows={3}
+                          value={q.starterFiles?.html ?? ''}
+                          onChange={(e) =>
+                            updateQuestion(qIdx, {
+                              starterFiles: { ...(q.starterFiles ?? {}), html: e.target.value },
+                            })
+                          }
+                          className="w-full rounded-lg border border-zinc-200 bg-white p-2 font-mono text-[11px] dark:border-zinc-800 dark:bg-zinc-900"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-zinc-500">CSS inicial</label>
+                        <textarea
+                          rows={3}
+                          value={q.starterFiles?.css ?? ''}
+                          onChange={(e) =>
+                            updateQuestion(qIdx, {
+                              starterFiles: { ...(q.starterFiles ?? {}), css: e.target.value },
+                            })
+                          }
+                          className="w-full rounded-lg border border-zinc-200 bg-white p-2 font-mono text-[11px] dark:border-zinc-800 dark:bg-zinc-900"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-zinc-500">JS inicial</label>
+                        <textarea
+                          rows={3}
+                          value={q.starterFiles?.js ?? ''}
+                          onChange={(e) =>
+                            updateQuestion(qIdx, {
+                              starterFiles: { ...(q.starterFiles ?? {}), js: e.target.value },
+                            })
+                          }
+                          className="w-full rounded-lg border border-zinc-200 bg-white p-2 font-mono text-[11px] dark:border-zinc-800 dark:bg-zinc-900"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {q.type === 'essay' && (
+                  <p className="text-[11px] text-zinc-500">
+                    Questão dissertativa: o aluno redigirá um texto livre no navegador e a resposta ficará salva no relatório para correção do professor.
+                  </p>
+                )}
               </div>
             ))}
           </div>
@@ -676,7 +1137,6 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
           )}
         </div>
 
-        {/* Modal Footer */}
         <div className="flex items-center justify-end gap-2 border-t border-zinc-200 px-6 py-4 dark:border-zinc-800">
           <button
             type="button"

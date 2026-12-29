@@ -28,6 +28,8 @@ import {
   saveStudents,
 } from './utils/store';
 import { runPythonTests } from './utils/pyodideRunner';
+import { runSqlTests } from './utils/sqlRunner';
+import { runWebTests } from './utils/webRunner';
 
 export function App() {
   const [catalog, setCatalog] = useState(() => loadCatalog());
@@ -90,26 +92,73 @@ export function App() {
         const updatedTestResults = { ...(session.codeTestResults ?? {}) };
 
         for (const question of activeExam.questions) {
-          if (question.type !== 'coding') continue;
-          const studentCode =
-            session.answers?.[question.id] ?? question.starterCode ?? '';
-          const existingResult = updatedTestResults[question.id];
-          const needsEval =
-            !existingResult || existingResult.evaluatedCode !== studentCode;
+          if (question.type === 'coding') {
+            const studentCode =
+              session.answers?.[question.id] ?? question.starterCode ?? '';
+            const existingResult = updatedTestResults[question.id];
+            const needsEval =
+              !existingResult || existingResult.evaluatedCode !== studentCode;
 
-          if (needsEval) {
-            try {
-              const testOutput = await runPythonTests(
-                studentCode,
-                question.functionName,
-                question.testCases ?? []
-              );
-              updatedTestResults[question.id] = {
-                ...testOutput,
-                evaluatedCode: studentCode,
+            if (needsEval) {
+              try {
+                const testOutput = await runPythonTests(
+                  studentCode,
+                  question.functionName,
+                  question.testCases ?? []
+                );
+                updatedTestResults[question.id] = {
+                  ...testOutput,
+                  evaluatedCode: studentCode,
+                };
+              } catch {
+                // Mantém resultado anterior caso offline
+              }
+            }
+          } else if (question.type === 'sql') {
+            const studentSql =
+              session.answers?.[question.id] ?? question.starterCode ?? '';
+            const existingResult = updatedTestResults[question.id];
+            const needsEval =
+              !existingResult || existingResult.evaluatedCode !== studentSql;
+
+            if (needsEval && (question.testCases ?? []).length > 0) {
+              try {
+                const testOutput = await runSqlTests(
+                  question.schemaSql ?? '',
+                  studentSql,
+                  question.testCases ?? []
+                );
+                updatedTestResults[question.id] = {
+                  ...testOutput,
+                  evaluatedCode: studentSql,
+                };
+              } catch {
+                // Ignora
+              }
+            }
+          } else if (question.type === 'web') {
+            const files =
+              session.answers?.[question.id] ??
+              question.starterFiles ?? {
+                html: question.starterHtml ?? '',
+                css: question.starterCss ?? '',
+                js: question.starterJs ?? '',
               };
-            } catch {
-              // Mantém resultado anterior caso offline
+            const serializedFiles = JSON.stringify(files);
+            const existingResult = updatedTestResults[question.id];
+            const needsEval =
+              !existingResult || existingResult.evaluatedCode !== serializedFiles;
+
+            if (needsEval && (question.testCases ?? []).length > 0) {
+              try {
+                const testOutput = await runWebTests(files, question.testCases ?? []);
+                updatedTestResults[question.id] = {
+                  ...testOutput,
+                  evaluatedCode: serializedFiles,
+                };
+              } catch {
+                // Ignora
+              }
             }
           }
         }
@@ -234,8 +283,16 @@ export function App() {
     const examSnapshot = prepareExamSnapshot(exam);
     const initialAnswers = {};
     for (const q of examSnapshot.questions) {
-      if (q.type === 'coding') {
+      if (q.type === 'coding' || q.type === 'sql') {
         initialAnswers[q.id] = q.starterCode ?? '';
+      } else if (q.type === 'web') {
+        initialAnswers[q.id] = q.starterFiles ?? {
+          html: q.starterHtml ?? '',
+          css: q.starterCss ?? '',
+          js: q.starterJs ?? '',
+        };
+      } else if (q.type === 'essay') {
+        initialAnswers[q.id] = '';
       }
     }
 

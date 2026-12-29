@@ -194,14 +194,16 @@ export function ResultScreen({
               <Award className="h-9 w-9 text-blue-600 dark:text-blue-400" />
               <div>
                 <div className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-                  Nota Final
+                  {result.hasManualQuestions ? 'Nota Parcial (Automática)' : 'Nota Final'}
                 </div>
                 <div className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
                   {result.grade10.toFixed(1)}{' '}
                   <span className="text-sm font-medium text-zinc-400">/ 10.0</span>
                 </div>
                 <div className="text-xs text-zinc-500">
-                  {result.earnedPoints} / {result.totalPoints} pts ({result.percentage}%)
+                  {result.earnedPoints} /{' '}
+                  {result.hasManualQuestions ? result.autoGradablePoints : result.totalPoints} pts (
+                  {result.percentage}%)
                 </div>
               </div>
             </div>
@@ -309,6 +311,7 @@ export function ResultScreen({
             {result.questionResults.map((q, idx) => {
               const hideCorrection =
                 q.type === 'multiple_choice' && exam.showCorrectionOnResult === false;
+              const isManual = Boolean(q.manualGradingPending);
               const isFull = q.pointsEarned === q.maxPoints;
               const isPartial = q.pointsEarned > 0 && q.pointsEarned < q.maxPoints;
 
@@ -318,7 +321,7 @@ export function ResultScreen({
                   className="flex flex-col justify-between gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
                 >
                   <div className="flex items-start gap-3">
-                    {hideCorrection ? (
+                    {hideCorrection || isManual ? (
                       <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-blue-500" />
                     ) : isFull ? (
                       <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" />
@@ -351,9 +354,30 @@ export function ResultScreen({
                             ' · Gabarito ocultado pelo professor'
                           )}
                         </div>
+                      ) : q.type === 'essay' ? (
+                        <div className="mt-1 space-y-1 text-xs text-zinc-500">
+                          <div>
+                            {q.answered
+                              ? 'Resposta dissertativa enviada · Aguardando correção do professor'
+                              : 'Em branco · Aguardando correção'}
+                          </div>
+                          {q.essayText && (
+                            <p className="line-clamp-2 max-w-xl rounded-lg bg-zinc-100 px-2.5 py-1.5 text-[11px] text-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-300">
+                              {q.essayText}
+                            </p>
+                          )}
+                        </div>
+                      ) : isManual ? (
+                        <div className="mt-1 text-xs text-zinc-500">
+                          Projeto Web enviado · Aguardando revisão do professor
+                        </div>
                       ) : (
                         <div className="mt-1 text-xs text-zinc-500">
-                          Casos de teste aprovados:{' '}
+                          {q.type === 'sql'
+                            ? 'Consultas SQL aprovadas:'
+                            : q.type === 'web'
+                              ? 'Verificações Web aprovadas:'
+                              : 'Casos de teste aprovados:'}{' '}
                           <span className="font-semibold text-zinc-700 dark:text-zinc-200">
                             {q.passedTests} / {q.totalTests}
                           </span>
@@ -364,7 +388,11 @@ export function ResultScreen({
                   </div>
 
                   <div className="shrink-0 self-start rounded-lg bg-zinc-100 px-3 py-1.5 font-mono text-xs font-semibold text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200 sm:self-center">
-                    {hideCorrection ? 'Registrada' : `${q.pointsEarned} / ${q.maxPoints} pts`}
+                    {isManual
+                      ? 'Aguard. correção'
+                      : hideCorrection
+                        ? 'Registrada'
+                        : `${q.pointsEarned} / ${q.maxPoints} pts`}
                   </div>
                 </div>
               );

@@ -325,6 +325,41 @@
               "hidden": true
             }
           ]
+        },
+        {
+          "id": "ed-q4",
+          "type": "web",
+          "title": "Cartão de Boas-Vindas (HTML/CSS/JS)",
+          "points": 4,
+          "prompt": "Crie um cartão simples utilizando HTML, CSS e JavaScript:\n\n- No HTML, garanta a existência de um título `<h1 id=\"titulo\">` e um botão `<button id=\"btn-saudar\">`.\n- No CSS, estilize o `body` definindo `background-color`.\n- No JavaScript, faça com que ao clicar em `#btn-saudar`, o texto de `#titulo` passe a conter `\"Bem-vindo\"`.",
+          "starterFiles": {
+            "html": "<div class=\"card\">\n  <h1 id=\"titulo\">Olá, visitante</h1>\n  <button id=\"btn-saudar\">Saudar</button>\n</div>\n",
+            "css": "body {\n  background-color: #f4f4f5;\n}\n.card {\n  padding: 16px;\n  border-radius: 12px;\n}\n",
+            "js": "const btn = document.getElementById('btn-saudar');\nconst titulo = document.getElementById('titulo');\n// Adicione o evento de clique para alterar o título\n"
+          },
+          "testCases": [
+            {
+              "id": "ed-q4-t1",
+              "description": "Existe um elemento h1#titulo e button#btn-saudar",
+              "type": "js_eval",
+              "expected": "Boolean(document.querySelector('h1#titulo') && document.querySelector('button#btn-saudar'))",
+              "hidden": false
+            },
+            {
+              "id": "ed-q4-t2",
+              "description": "CSS define background-color para body",
+              "type": "css_includes",
+              "expected": "background-color",
+              "hidden": false
+            },
+            {
+              "id": "ed-q4-t3",
+              "description": "Clicar no botão atualiza o título para conter 'Bem-vindo'",
+              "type": "js_eval",
+              "expected": "(() => { const b = document.querySelector('#btn-saudar'); const t = document.querySelector('#titulo'); if(!b||!t) return false; b.click(); return t.textContent.toLowerCase().includes('bem-vindo'); })()",
+              "hidden": true
+            }
+          ]
         }
       ]
     },
@@ -377,9 +412,11 @@
         {
           "id": "bd-q3",
           "type": "multiple_choice",
-          "title": "Chave Estrangeira",
-          "points": 3.5,
-          "prompt": "Para relacionar uma tabela `matriculas` com a tabela `alunos`, qual recurso garante a integridade referencial entre elas?",
+          "title": "Chave Estrangeira e Integridade Referencial",
+          "points": 2.5,
+          "prompt": "Observe o diagrama relacional abaixo entre `alunos` e `matriculas`. Qual recurso garante que `matriculas.aluno_id` sempre referencie um aluno existente?",
+          "imageUrl": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='150' viewBox='0 0 520 150'%3E%3Crect width='520' height='150' rx='12' fill='%23f8fafc'/%3E%3Crect x='24' y='24' width='180' height='102' rx='8' fill='white' stroke='%233b82f6' stroke-width='2'/%3E%3Crect x='24' y='24' width='180' height='28' rx='8' fill='%233b82f6'/%3E%3Ctext x='114' y='43' text-anchor='middle' font-family='monospace' font-size='13' font-weight='bold' fill='white'%3Ealunos%3C/text%3E%3Ctext x='36' y='72' font-family='monospace' font-size='12' fill='%231e293b'%3EPK id (INTEGER)%3C/text%3E%3Ctext x='36' y='92' font-family='monospace' font-size='12' fill='%23475569'%3E   nome (TEXT)%3C/text%3E%3Ctext x='36' y='112' font-family='monospace' font-size='12' fill='%23475569'%3E   nota (REAL)%3C/text%3E%3Cline x1='204' y1='75' x2='316' y2='75' stroke='%2364748b' stroke-width='2'/%3E%3Ctext x='220' y='66' font-family='sans-serif' font-size='11' font-weight='bold' fill='%233b82f6'%3E1%3C/text%3E%3Ctext x='295' y='66' font-family='sans-serif' font-size='11' font-weight='bold' fill='%233b82f6'%3EN%3C/text%3E%3Crect x='316' y='24' width='180' height='102' rx='8' fill='white' stroke='%2310b981' stroke-width='2'/%3E%3Crect x='316' y='24' width='180' height='28' rx='8' fill='%2310b981'/%3E%3Ctext x='406' y='43' text-anchor='middle' font-family='monospace' font-size='13' font-weight='bold' fill='white'%3Ematriculas%3C/text%3E%3Ctext x='328' y='72' font-family='monospace' font-size='12' fill='%231e293b'%3EPK id (INTEGER)%3C/text%3E%3Ctext x='328' y='92' font-family='monospace' font-size='12' fill='%23047857'%3EFK aluno_id%3C/text%3E%3Ctext x='328' y='112' font-family='monospace' font-size='12' fill='%23475569'%3E   disciplina%3C/text%3E%3C/svg%3E",
+          "imageCaption": "Relacionamento 1:N entre as tabelas alunos e matriculas",
           "options": [
             { "id": "A", "text": "Chave Estrangeira (FOREIGN KEY)" },
             { "id": "B", "text": "Comando DROP TABLE" },
@@ -387,6 +424,75 @@
             { "id": "D", "text": "Operador LIKE" }
           ],
           "correctOption": "A"
+        },
+        {
+          "id": "bd-q4",
+          "type": "sql",
+          "title": "Consulta de Alunos Aprovados (SQL)",
+          "points": 3,
+          "prompt": "Escreva uma consulta SQL na tabela `alunos` que retorne as colunas `nome` e `nota` apenas dos alunos com `nota >= 7.0`, ordenados da **maior nota para a menor** (`ORDER BY nota DESC`).",
+          "schemaDescription": "alunos(id INTEGER PRIMARY KEY, nome TEXT, turma TEXT, nota REAL)",
+          "schemaSql": "CREATE TABLE alunos (id INTEGER PRIMARY KEY, nome TEXT, turma TEXT, nota REAL);\nINSERT INTO alunos VALUES (1, 'Ana', '2A', 8.5), (2, 'Bruno', '2A', 6.0), (3, 'Carla', '2B', 9.2), (4, 'Diego', '2A', 7.0);",
+          "starterCode": "-- Escreva sua consulta SELECT abaixo\nSELECT nome, nota\nFROM alunos;\n",
+          "testCases": [
+            {
+              "id": "bd-q4-t1",
+              "description": "Retorna Carla, Ana e Diego em ordem decrescente de nota",
+              "expectedColumns": ["nome", "nota"],
+              "expectedRows": [["Carla", 9.2], ["Ana", 8.5], ["Diego", 7]],
+              "hidden": false
+            },
+            {
+              "id": "bd-q4-t2",
+              "description": "Exclui notas abaixo de 7.0",
+              "expectedRows": [["Carla", 9.2], ["Ana", 8.5], ["Diego", 7]],
+              "hidden": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "atividade-01-design-interfaces",
+      "year": "2º Ano",
+      "subject": "Design de Interfaces e Usabilidade",
+      "allowedClasses": ["2º Ano A", "2º Ano B", "2º Ano C"],
+      "published": true,
+      "title": "Atividade 01 – Usabilidade e Prototipação",
+      "subtitle": "Análise de wireframes, hierarquia visual e heurísticas de Nielsen.",
+      "durationMinutes": 40,
+      "blockPaste": false,
+      "requireFullscreen": false,
+      "shuffleQuestions": false,
+      "shuffleOptions": true,
+      "showCorrectionOnResult": true,
+      "instructions": [
+        "Analise o wireframe exibido antes de responder à questão dissertativa.",
+        "As questões dissertativas serão corrigidas pelo professor após a entrega."
+      ],
+      "questions": [
+        {
+          "id": "di-q1",
+          "type": "multiple_choice",
+          "title": "Visibilidade do Status do Sistema",
+          "points": 4,
+          "prompt": "Qual heurística de Nielsen recomenda que o usuário sempre saiba o que está acontecendo na interface por meio de feedback adequado e em tempo razoável (ex.: barra de progresso)?",
+          "options": [
+            { "id": "A", "text": "Visibilidade do status do sistema" },
+            { "id": "B", "text": "Estética e design minimalista" },
+            { "id": "C", "text": "Controle e liberdade do usuário" },
+            { "id": "D", "text": "Prevenção de erros" }
+          ],
+          "correctOption": "A"
+        },
+        {
+          "id": "di-q2",
+          "type": "essay",
+          "title": "Análise Crítica de Wireframe",
+          "points": 6,
+          "prompt": "Observe o wireframe de tela de login abaixo e identifique **dois problemas de usabilidade** ou acessibilidade, propondo como corrigi-los.",
+          "imageUrl": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='220' viewBox='0 0 480 220'%3E%3Crect width='480' height='220' rx='12' fill='%23f4f4f5'/%3E%3Crect x='110' y='22' width='260' height='176' rx='10' fill='white' stroke='%23d4d4d8' stroke-width='1.5'/%3E%3Ctext x='240' y='52' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='bold' fill='%2318181b'%3EAcesso%3C/text%3E%3Crect x='134' y='70' width='212' height='30' rx='6' fill='%23fafafa' stroke='%23d4d4d8'/%3E%3Ctext x='144' y='89' font-family='sans-serif' font-size='11' fill='%23d4d4d8'%3ECampo 1%3C/text%3E%3Crect x='134' y='110' width='212' height='30' rx='6' fill='%23fafafa' stroke='%23d4d4d8'/%3E%3Ctext x='144' y='129' font-family='sans-serif' font-size='11' fill='%23d4d4d8'%3ECampo 2%3C/text%3E%3Crect x='134' y='152' width='65' height='26' rx='6' fill='%23e4e4e7'/%3E%3Ctext x='166' y='169' text-anchor='middle' font-family='sans-serif' font-size='10' fill='%23a1a1aa'%3EOK%3C/text%3E%3Crect x='281' y='152' width='65' height='26' rx='6' fill='%23ef4444'/%3E%3Ctext x='313' y='169' text-anchor='middle' font-family='sans-serif' font-size='10' fill='white'%3ELimpar%3C/text%3E%3C/svg%3E",
+          "imageCaption": "Protótipo de baixa fidelidade com problemas propositais de contraste, rótulos e hierarquia de ações"
         }
       ]
     },

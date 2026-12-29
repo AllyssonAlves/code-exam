@@ -25,6 +25,10 @@ import {
 } from 'lucide-react';
 import { Header } from './Header';
 import { CodeTextRenderer } from './CodeTextRenderer';
+import { QuestionMedia } from './exam/QuestionMedia';
+import { SqlQuestionView } from './exam/SqlQuestionView';
+import { WebSandboxQuestionView } from './exam/WebSandboxQuestionView';
+import { EssayQuestionView } from './exam/EssayQuestionView';
 import {
   initPyodide,
   runPythonCode,
@@ -183,6 +187,27 @@ export function ExamScreen({
   const getQuestionStatus = (question) => {
     if (question.type === 'multiple_choice') {
       return answers[question.id] ? 'answered' : 'unanswered';
+    }
+    if (question.type === 'essay') {
+      return (answers[question.id] ?? '').trim().length > 0 ? 'answered' : 'unanswered';
+    }
+    if (question.type === 'web') {
+      const testResult = codeTestResults[question.id];
+      if (testResult?.allPassed && (question.testCases ?? []).length > 0) return 'tested_passed';
+      const val = answers[question.id];
+      const starter = question.starterFiles ?? {
+        html: question.starterHtml ?? '',
+        css: question.starterCss ?? '',
+        js: question.starterJs ?? '',
+      };
+      const isModified =
+        val &&
+        typeof val === 'object' &&
+        ((val.html ?? '').trim() !== (starter.html ?? '').trim() ||
+          (val.css ?? '').trim() !== (starter.css ?? '').trim() ||
+          (val.js ?? '').trim() !== (starter.js ?? '').trim());
+      if (isModified || testResult) return 'answered';
+      return 'unanswered';
     }
     const testResult = codeTestResults[question.id];
     if (testResult?.allPassed) return 'tested_passed';
@@ -389,7 +414,15 @@ export function ExamScreen({
                       </span>
                     </div>
                     <span className="hidden shrink-0 rounded bg-black/5 px-1.5 py-0.5 text-[10px] uppercase dark:bg-white/10 lg:inline">
-                      {q.type === 'coding' ? 'Python' : 'Teoria'}
+                      {q.type === 'coding'
+                        ? 'Python'
+                        : q.type === 'sql'
+                          ? 'SQL'
+                          : q.type === 'web'
+                            ? 'Web'
+                            : q.type === 'essay'
+                              ? 'Texto'
+                              : 'Teoria'}
                     </span>
                   </button>
                 );
@@ -438,6 +471,11 @@ export function ExamScreen({
               </h2>
 
               <CodeTextRenderer content={currentQuestion.prompt} />
+
+              <QuestionMedia
+                imageUrl={currentQuestion.imageUrl}
+                imageCaption={currentQuestion.imageCaption}
+              />
 
               <div className="mt-6 space-y-3">
                 {currentQuestion.options.map((opt, optIdx) => {
@@ -499,6 +537,48 @@ export function ExamScreen({
                 </button>
               </div>
             </div>
+          ) : currentQuestion.type === 'sql' ? (
+            <SqlQuestionView
+              question={currentQuestion}
+              questionIndex={currentIndex}
+              totalQuestions={questions.length}
+              value={answers[currentQuestion.id] ?? currentQuestion.starterCode ?? ''}
+              testResult={currentTests}
+              blockPaste={exam.blockPaste}
+              theme={theme}
+              onChange={(val) => onAnswerChange(currentQuestion.id, val)}
+              onTestResult={(res) => onTestResult(currentQuestion.id, res)}
+              onPasteBlocked={(msg) => showToast(msg, 'info')}
+              onPrev={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+              onNext={() => setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))}
+            />
+          ) : currentQuestion.type === 'web' ? (
+            <WebSandboxQuestionView
+              question={currentQuestion}
+              questionIndex={currentIndex}
+              totalQuestions={questions.length}
+              value={answers[currentQuestion.id]}
+              testResult={currentTests}
+              blockPaste={exam.blockPaste}
+              theme={theme}
+              onChange={(val) => onAnswerChange(currentQuestion.id, val)}
+              onTestResult={(res) => onTestResult(currentQuestion.id, res)}
+              onPasteBlocked={(msg) => showToast(msg, 'info')}
+              onPrev={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+              onNext={() => setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))}
+            />
+          ) : currentQuestion.type === 'essay' ? (
+            <EssayQuestionView
+              question={currentQuestion}
+              questionIndex={currentIndex}
+              totalQuestions={questions.length}
+              value={answers[currentQuestion.id] ?? ''}
+              blockPaste={exam.blockPaste}
+              onChange={(val) => onAnswerChange(currentQuestion.id, val)}
+              onPasteBlocked={(msg) => showToast(msg, 'info')}
+              onPrev={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+              onNext={() => setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))}
+            />
           ) : (
             /* Questão de Programação (Python) — Layout Dividido */
             <div className="grid gap-4 lg:grid-cols-12">
@@ -525,6 +605,11 @@ export function ExamScreen({
                   </h2>
 
                   <CodeTextRenderer content={currentQuestion.prompt} />
+
+                  <QuestionMedia
+                    imageUrl={currentQuestion.imageUrl}
+                    imageCaption={currentQuestion.imageCaption}
+                  />
 
                   {/* Exemplos visíveis */}
                   <div className="mt-6">

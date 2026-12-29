@@ -192,8 +192,6 @@ export function StartScreen({
     }
   };
 
-  const mcCount = selectedExam?.questions.filter((q) => q.type === 'multiple_choice').length ?? 0;
-  const codeCount = selectedExam?.questions.filter((q) => q.type === 'coding').length ?? 0;
   const totalPoints =
     selectedExam?.questions.reduce((acc, q) => acc + Number(q.points ?? 1), 0) ?? 0;
 
@@ -601,7 +599,7 @@ export function StartScreen({
                           <span>Questões</span>
                         </div>
                         <p className="mt-1 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                          {selectedExam.questions.length} ({mcCount}T / {codeCount}P)
+                          {selectedExam.questions.length} questões
                         </p>
                       </div>
 

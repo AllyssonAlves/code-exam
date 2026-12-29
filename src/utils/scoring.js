@@ -39,18 +39,20 @@ export function prepareExamSnapshot(exam) {
 
 /**
  * Calcula a pontuação final da prova a partir das respostas e resultados dos testes.
- * Questões de múltipla escolha valem pontuação integral se corretas.
- * Questões de programação valem pontuação proporcional aos casos de teste aprovados.
+ * Suporta: multiple_choice, coding (Python), sql, web (HTML/CSS/JS) e essay (dissertativa).
  */
 export function calculateExamResult({ exam, answers, codeTestResults }) {
   let totalPoints = 0;
   let earnedPoints = 0;
+  let autoGradablePoints = 0;
+  let hasManualQuestions = false;
 
   const questionResults = exam.questions.map((question) => {
     const maxPoints = Number(question.points ?? 1);
     totalPoints += maxPoints;
 
     if (question.type === 'multiple_choice') {
+      autoGradablePoints += maxPoints;
       const selected = answers[question.id] ?? null;
       const isCorrect = selected !== null && selected === question.correctOption;
       const pointsEarned = isCorrect ? maxPoints : 0;
@@ -80,6 +82,67 @@ export function calculateExamResult({ exam, answers, codeTestResults }) {
       };
     }
 
+    if (question.type === 'essay') {
+      hasManualQuestions = true;
+      const essayText = typeof answers[question.id] === 'string' ? answers[question.id] : '';
+      return {
+        questionId: question.id,
+        title: question.title,
+        type: question.type,
+        answered: essayText.trim().length > 0,
+        manualGradingPending: true,
+        essayText,
+        pointsEarned: 0,
+        maxPoints,
+      };
+    }
+
+    if (question.type === 'web') {
+      const testResult = codeTestResults[question.id] ?? null;
+      const totalTests = question.testCases?.length ?? 0;
+      const files = answers[question.id] ?? question.starterFiles ?? {};
+
+      if (totalTests === 0) {
+        hasManualQuestions = true;
+        return {
+          questionId: question.id,
+          title: question.title,
+          type: question.type,
+          answered: Boolean(files?.html || files?.css || files?.js),
+          manualGradingPending: true,
+          tested: false,
+          passedTests: 0,
+          totalTests: 0,
+          allPassed: false,
+          pointsEarned: 0,
+          maxPoints,
+          files,
+        };
+      }
+
+      autoGradablePoints += maxPoints;
+      const passedTests = testResult ? testResult.passedCount : 0;
+      const ratio = passedTests / totalTests;
+      const pointsEarned = Number((maxPoints * ratio).toFixed(2));
+      earnedPoints += pointsEarned;
+
+      return {
+        questionId: question.id,
+        title: question.title,
+        type: question.type,
+        answered: Boolean(files?.html || files?.css || files?.js) || Boolean(testResult),
+        tested: Boolean(testResult),
+        passedTests,
+        totalTests,
+        allPassed: Boolean(testResult?.allPassed),
+        pointsEarned,
+        maxPoints,
+        files,
+      };
+    }
+
+    // coding (Python) ou sql
+    autoGradablePoints += maxPoints;
     const testResult = codeTestResults[question.id] ?? null;
     const totalTests = question.testCases?.length ?? 0;
     const passedTests = testResult ? testResult.passedCount : 0;
@@ -106,12 +169,15 @@ export function calculateExamResult({ exam, answers, codeTestResults }) {
   });
 
   const roundedEarned = Number(earnedPoints.toFixed(2));
-  const percentage = totalPoints > 0 ? Math.round((roundedEarned / totalPoints) * 100) : 0;
-  const grade10 = totalPoints > 0 ? Number(((roundedEarned / totalPoints) * 10).toFixed(1)) : 0;
+  const denominator = hasManualQuestions && autoGradablePoints > 0 ? autoGradablePoints : totalPoints;
+  const percentage = denominator > 0 ? Math.round((roundedEarned / denominator) * 100) : 0;
+  const grade10 = denominator > 0 ? Number(((roundedEarned / denominator) * 10).toFixed(1)) : 0;
 
   return {
     earnedPoints: roundedEarned,
     totalPoints,
+    autoGradablePoints,
+    hasManualQuestions,
     percentage,
     grade10,
     questionResults,
