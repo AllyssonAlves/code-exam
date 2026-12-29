@@ -276,6 +276,7 @@ function doGet(e) {
         examTitle: String(getVal(r, 'Avaliação', 5) || ''),
         examId: String(getVal(r, 'ID Avaliação', 6) || ''),
         planMestraCode: planCodeVal,
+        examCategory: String((parsedPayload && parsedPayload.examCategory) || ''),
         studentName: String(getVal(r, 'Aluno', 8) || ''),
         studentEmail: String(getVal(r, 'E-mail Institucional', 9) || ''),
         grade10: Number(getVal(r, 'Nota (0-10)', 10) || 0),

@@ -220,6 +220,11 @@ export function ExamsTab({ years, exams, onUpdateCatalog }) {
                       Plan Mestra: {exam.planMestraCode}
                     </span>
                   )}
+                  {exam.examCategory && (
+                    <span className="rounded-md bg-violet-500/10 px-2 py-0.5 font-semibold text-violet-700 dark:text-violet-300">
+                      {exam.examCategory}
+                    </span>
+                  )}
                 </div>
 
                 <h3 className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">

@@ -526,9 +526,16 @@ export function StartScreen({
                               }`}
                             >
                               <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                                <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-                                  {exam.subject}
-                                </span>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                                    {exam.subject}
+                                  </span>
+                                  {exam.examCategory && (
+                                    <span className="rounded bg-violet-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-violet-700 dark:text-violet-300">
+                                      {exam.examCategory}
+                                    </span>
+                                  )}
+                                </div>
                                 {isDone ? (
                                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
                                     <CheckCircle2 className="h-3 w-3" />
@@ -575,6 +582,11 @@ export function StartScreen({
                           <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                             {selectedExam.subject}
                           </span>
+                          {selectedExam.examCategory && (
+                            <span className="rounded-md bg-violet-500/10 px-2 py-0.5 font-semibold text-violet-700 dark:text-violet-300">
+                              {selectedExam.examCategory}
+                            </span>
+                          )}
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
                           {selectedExam.requireFullscreen && (

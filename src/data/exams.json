@@ -43,6 +43,7 @@
     {
       "id": "avaliacao-01-logica-python",
       "planMestraCode": "LOG-1DDS-A1",
+      "examCategory": "Parcial",
       "year": "1º Ano",
       "subject": "Lógica de Programação",
       "allowedClasses": ["1DDS", "1º Ano A", "1º Ano B"],
@@ -190,6 +191,7 @@
     {
       "id": "avaliacao-01-fundamentos-ti",
       "planMestraCode": "INF-1DDS-A1",
+      "examCategory": "Parcial",
       "year": "1º Ano",
       "subject": "Informática Básica",
       "allowedClasses": ["1DDS", "1º Ano A", "1º Ano B", "1º Ano C"],
@@ -255,6 +257,7 @@
     {
       "id": "avaliacao-01-estruturas-python",
       "planMestraCode": "WEB-2DDS-A1",
+      "examCategory": "Parcial",
       "year": "2º Ano",
       "subject": "Programação Web",
       "allowedClasses": ["2DDS", "2º Ano A", "2º Ano B", "2º Ano C"],
@@ -384,6 +387,7 @@
     {
       "id": "avaliacao-01-banco-dados",
       "planMestraCode": "BDD-2DDS-A1",
+      "examCategory": "Parcial",
       "year": "2º Ano",
       "subject": "Banco de Dados",
       "allowedClasses": ["2DDS", "2º Ano A", "2º Ano B"],
@@ -474,6 +478,7 @@
     {
       "id": "atividade-01-design-interfaces",
       "planMestraCode": "DIU-2DDS-A1",
+      "examCategory": "Qualitativa",
       "year": "2º Ano",
       "subject": "Design de Interfaces e Usabilidade",
       "allowedClasses": ["2DDS", "2º Ano A", "2º Ano B", "2º Ano C"],
@@ -518,6 +523,7 @@
     },
     {
       "id": "avaliacao-01-algoritmos-3ano",
+      "examCategory": "Bimestral",
       "year": "3º Ano",
       "subject": "Algoritmos e Complexidade",
       "allowedClasses": ["3DDS", "3º Ano A", "3º Ano B", "3º Ano C"],
@@ -607,6 +613,7 @@
     },
     {
       "id": "avaliacao-01-web-apis",
+      "examCategory": "Parcial",
       "year": "3º Ano",
       "subject": "Desenvolvimento Web e APIs",
       "allowedClasses": ["3DDS", "3º Ano A", "3º Ano B"],

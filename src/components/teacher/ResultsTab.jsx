@@ -214,7 +214,7 @@ export function ResultsTab({
 
   const handleExportCsv = () => {
     const header =
-      'Data;Serie;Turma;Disciplina;Codigo Plan Mestra;Avaliacao;Aluno;Email;Nota;Pontos;Percentual;Tempo;Alertas;Status\n';
+      'Data;Serie;Turma;Disciplina;Codigo Plan Mestra;Referencia;Avaliacao;Aluno;Email;Nota;Pontos;Percentual;Tempo;Alertas;Status\n';
     const rows = filteredResults
       .map((r) =>
         [
@@ -223,6 +223,7 @@ export function ResultsTab({
           r.studentClass,
           r.subject,
           r.planMestraCode || r.payload?.planMestraCode || '',
+          r.examCategory || r.payload?.examCategory || '',
           r.examTitle,
           r.studentName,
           r.studentEmail,
@@ -419,6 +420,11 @@ export function ResultsTab({
                           <span className="font-medium text-zinc-900 dark:text-zinc-100">
                             {r.examTitle}
                           </span>
+                          {(r.examCategory || r.payload?.examCategory) && (
+                            <span className="rounded bg-violet-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-violet-700 dark:text-violet-300">
+                              {r.examCategory || r.payload?.examCategory}
+                            </span>
+                          )}
                           {(r.planMestraCode || r.payload?.planMestraCode) && (
                             <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
                               {r.planMestraCode || r.payload?.planMestraCode}

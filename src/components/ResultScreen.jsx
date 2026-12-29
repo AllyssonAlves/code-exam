@@ -47,6 +47,7 @@ export function ResultScreen({
       `${exam.id}__${(studentEmail || studentName).trim().toLowerCase()}__${finishedAt}`,
     examId: exam.id,
     planMestraCode: exam.planMestraCode ?? '',
+    examCategory: exam.examCategory ?? 'Parcial',
     examTitle: exam.title,
     year: exam.year ?? studentYear ?? '',
     subject: exam.subject ?? '',

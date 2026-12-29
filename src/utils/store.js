@@ -77,7 +77,12 @@ export function loadSettings() {
     teacherPasswordHash: TEACHER_DEFAULT_PASSWORD_HASH,
   };
   const stored = readJson(APP_CONFIG.settingsStorageKey, null);
-  return stored ? { ...defaults, ...stored } : defaults;
+  if (!stored) return defaults;
+  return {
+    ...defaults,
+    ...stored,
+    webhookUrl: (stored.webhookUrl || '').trim() || SUBMIT_WEBHOOK_URL,
+  };
 }
 
 export function saveSettings(settings) {

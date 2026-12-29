@@ -151,6 +151,7 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
       return {
         ...initialExam,
         planMestraCode: initialExam.planMestraCode ?? '',
+        examCategory: initialExam.examCategory ?? 'Parcial',
         instructionsText: (initialExam.instructions ?? []).join('\n'),
         questions: (initialExam.questions ?? []).map((q) => {
           if (q.type === 'coding') {
@@ -211,6 +212,7 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
     return {
       id: `prova-${Date.now()}`,
       planMestraCode: '',
+      examCategory: 'Parcial',
       year: defaultYear,
       subject: defaultYearObj?.subjects?.[0] ?? '',
       allowedClasses: defaultYearObj?.classes ?? [],
@@ -430,6 +432,7 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
     onSave({
       id: draft.id,
       planMestraCode: (draft.planMestraCode ?? '').trim().toUpperCase(),
+      examCategory: (draft.examCategory ?? 'Parcial').trim() || 'Parcial',
       year: draft.year,
       subject: draft.subject.trim(),
       allowedClasses: draft.allowedClasses,
@@ -496,7 +499,7 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
               />
             </div>
 
-            <div className="sm:col-span-2">
+            <div>
               <label className="mb-1 block font-medium text-zinc-700 dark:text-zinc-300">
                 Código na Plan Mestra DDS BT (opcional)
               </label>
@@ -531,9 +534,28 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
                 <option value="QTS-3DDS-A1" />
               </datalist>
               <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
-                Quando preenchido, a nota também cai automaticamente na aba{' '}
-                <strong>Respostas do Site</strong> para alimentar <strong>Notas</strong> e{' '}
+                Vincula automaticamente a nota à coluna A1..A6 da aba{' '}
+                <strong>Notas</strong>, <strong>Respostas do Site</strong> e{' '}
                 <strong>Boletim</strong>.
+              </p>
+            </div>
+
+            <div>
+              <label className="mb-1 block font-medium text-zinc-700 dark:text-zinc-300">
+                Tipo da Avaliação (Referência)
+              </label>
+              <select
+                value={draft.examCategory ?? 'Parcial'}
+                onChange={(e) => setDraft((p) => ({ ...p, examCategory: e.target.value }))}
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-blue-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+              >
+                <option value="Parcial">Parcial</option>
+                <option value="Bimestral">Bimestral</option>
+                <option value="Qualitativa">Qualitativa</option>
+                <option value="Recuperação">Recuperação</option>
+              </select>
+              <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                Identifica se a nota refere-se à Parcial, Bimestral ou Qualitativa.
               </p>
             </div>
 
