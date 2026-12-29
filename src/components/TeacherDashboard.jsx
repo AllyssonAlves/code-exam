@@ -133,6 +133,7 @@ export function TeacherDashboard({
             students={students}
             submissions={submissions}
             webhookUrl={settings.webhookUrl}
+            adminToken={settings.adminToken}
             onUpdateStudents={onUpdateStudents}
             onClearStudentSubmissions={onClearStudentSubmissions}
           />
@@ -151,6 +152,7 @@ export function TeacherDashboard({
             years={years}
             resultsLog={resultsLog}
             webhookUrl={settings.webhookUrl}
+            adminToken={settings.adminToken}
             onUpdateResultRecord={onUpdateResultRecord}
           />
         )}

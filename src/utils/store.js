@@ -7,6 +7,19 @@ import {
   TEACHER_DEFAULT_PASSWORD_HASH,
 } from '../config';
 
+function computeFingerprint(value) {
+  const str = JSON.stringify(value ?? '');
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < str.length; i += 1) {
+    hash ^= str.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+const BUNDLED_CATALOG_VERSION = computeFingerprint(defaultCatalog);
+const BUNDLED_STUDENTS_VERSION = computeFingerprint(defaultStudentsData);
+
 function readJson(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -29,11 +42,7 @@ function writeJson(key, value) {
   }
 }
 
-export function loadCatalog() {
-  const stored = readJson(APP_CONFIG.catalogStorageKey, null);
-  if (stored && Array.isArray(stored.years) && Array.isArray(stored.exams)) {
-    return stored;
-  }
+function buildBundledCatalog() {
   return {
     years: defaultCatalog.years ?? [],
     exams: (defaultCatalog.exams ?? []).map((exam) => ({
@@ -43,36 +52,70 @@ export function loadCatalog() {
   };
 }
 
+export function loadCatalog() {
+  const stored = readJson(APP_CONFIG.catalogStorageKey, null);
+  if (
+    stored &&
+    stored._baseVersion === BUNDLED_CATALOG_VERSION &&
+    stored.data &&
+    Array.isArray(stored.data.years) &&
+    Array.isArray(stored.data.exams)
+  ) {
+    return stored.data;
+  }
+  // Quando o repositório é atualizado (novo deploy) ou há cache legado sem versão,
+  // sincroniza automaticamente com o catálogo publicado em src/data/exams.json.
+  if (stored) {
+    writeJson(APP_CONFIG.catalogStorageKey, null);
+  }
+  return buildBundledCatalog();
+}
+
 export function saveCatalog(catalog) {
-  writeJson(APP_CONFIG.catalogStorageKey, catalog);
+  writeJson(APP_CONFIG.catalogStorageKey, {
+    _baseVersion: BUNDLED_CATALOG_VERSION,
+    data: catalog,
+  });
 }
 
 export function resetCatalogToDefault() {
   writeJson(APP_CONFIG.catalogStorageKey, null);
-  return loadCatalog();
+  return buildBundledCatalog();
 }
 
 export function loadStudents() {
   const stored = readJson(APP_CONFIG.studentsStorageKey, null);
-  if (Array.isArray(stored)) {
-    return stored;
+  if (
+    stored &&
+    stored._baseVersion === BUNDLED_STUDENTS_VERSION &&
+    Array.isArray(stored.data)
+  ) {
+    return stored.data;
+  }
+  // Atualiza automaticamente quando src/data/students.json mudar em novo deploy.
+  if (stored) {
+    writeJson(APP_CONFIG.studentsStorageKey, null);
   }
   return defaultStudentsData.students ?? [];
 }
 
 export function saveStudents(students) {
-  writeJson(APP_CONFIG.studentsStorageKey, students);
+  writeJson(APP_CONFIG.studentsStorageKey, {
+    _baseVersion: BUNDLED_STUDENTS_VERSION,
+    data: students,
+  });
 }
 
 export function resetStudentsToDefault() {
   writeJson(APP_CONFIG.studentsStorageKey, null);
-  return loadStudents();
+  return defaultStudentsData.students ?? [];
 }
 
 export function loadSettings() {
   const defaults = {
     allowedEmailDomain: '',
     webhookUrl: SUBMIT_WEBHOOK_URL,
+    adminToken: '',
     teacherEmail: TEACHER_DEFAULT_EMAIL,
     teacherPasswordHash: TEACHER_DEFAULT_PASSWORD_HASH,
   };
@@ -82,6 +125,7 @@ export function loadSettings() {
     ...defaults,
     ...stored,
     webhookUrl: (stored.webhookUrl || '').trim() || SUBMIT_WEBHOOK_URL,
+    adminToken: typeof stored.adminToken === 'string' ? stored.adminToken : '',
   };
 }
 

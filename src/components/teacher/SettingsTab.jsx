@@ -24,6 +24,7 @@ export function SettingsTab({
 }) {
   const [allowedDomain, setAllowedDomain] = useState(settings.allowedEmailDomain ?? '');
   const [webhookUrl, setWebhookUrl] = useState(settings.webhookUrl ?? '');
+  const [adminToken, setAdminToken] = useState(settings.adminToken ?? '');
   const [savedBanner, setSavedBanner] = useState('');
   const [pingResult, setPingResult] = useState({ status: 'idle', text: '' });
 
@@ -45,6 +46,7 @@ export function SettingsTab({
       ...settings,
       allowedEmailDomain: allowedDomain.trim().toLowerCase(),
       webhookUrl: webhookUrl.trim(),
+      adminToken: adminToken.trim(),
     });
     setSavedBanner('Configurações salvas neste navegador.');
     setTimeout(() => setSavedBanner(''), 3000);
@@ -52,14 +54,28 @@ export function SettingsTab({
 
   const handleTestWebhook = async () => {
     setPingResult({ status: 'loading', text: '' });
-    const res = await pingWebhook(webhookUrl);
+    const res = await pingWebhook(webhookUrl, adminToken);
     if (res.ok) {
-      setPingResult({
-        status: 'ok',
-        text: res.hasSiteResponsesSheet
-          ? `Conectado à planilha "${res.spreadsheetName}" (aba "Respostas do Site" detectada!).`
-          : `Conectado com sucesso à planilha: "${res.spreadsheetName}"`,
-      });
+      const sheetInfo = res.hasSiteResponsesSheet
+        ? `Conectado à planilha "${res.spreadsheetName}" (aba "Respostas do Site" detectada).`
+        : `Conectado à planilha "${res.spreadsheetName}".`;
+
+      if (res.adminTokenRequired && !res.adminTokenValid) {
+        setPingResult({
+          status: 'error',
+          text: `${sheetInfo} Porém o Token Administrativo informado está ausente ou incorreto — leitura de alunos/notas e correções serão bloqueadas.`,
+        });
+      } else if (res.adminTokenRequired && res.adminTokenValid) {
+        setPingResult({
+          status: 'ok',
+          text: `${sheetInfo} Autenticação por Token Administrativo validada!`,
+        });
+      } else {
+        setPingResult({
+          status: 'ok',
+          text: `${sheetInfo} (Dica: defina CODEEXAM_ADMIN_TOKEN nas Propriedades do Script do Apps Script para proteger a leitura de alunos/notas.)`,
+        });
+      }
     } else {
       setPingResult({
         status: 'error',
@@ -283,6 +299,23 @@ export function SettingsTab({
               placeholder="https://script.google.com/macros/s/.../exec"
               className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-blue-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
             />
+          </div>
+
+          <div>
+            <label className="mb-1 block font-medium text-zinc-700 dark:text-zinc-300">
+              Token Administrativo do Apps Script (opcional, salvo só neste navegador)
+            </label>
+            <input
+              type="password"
+              autoComplete="off"
+              value={adminToken}
+              onChange={(e) => setAdminToken(e.target.value)}
+              placeholder="Mesmo valor de CODEEXAM_ADMIN_TOKEN nas Propriedades do Script"
+              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-blue-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+            />
+            <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+              No Apps Script: <strong>Configurações do Projeto → Propriedades do script → CODEEXAM_ADMIN_TOKEN</strong>. Nunca salve esse token no repositório público.
+            </p>
           </div>
 
           <div>

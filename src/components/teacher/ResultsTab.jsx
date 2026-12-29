@@ -19,6 +19,7 @@ export function ResultsTab({
   years,
   resultsLog,
   webhookUrl,
+  adminToken = '',
   onUpdateResultRecord,
 }) {
   const [search, setSearch] = useState('');
@@ -36,7 +37,7 @@ export function ResultsTab({
     if (!cleanUrl) return;
     setSyncState({ status: 'loading', message: '' });
     try {
-      const rows = await fetchResultsFromWebhook(cleanUrl);
+      const rows = await fetchResultsFromWebhook(cleanUrl, adminToken);
       setRemoteResults(rows);
       setSyncState({
         status: 'ok',
@@ -58,7 +59,7 @@ export function ResultsTab({
       handleSyncFromSheets();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [webhookUrl]);
+  }, [webhookUrl, adminToken]);
 
   // Mescla registros locais e remotos (planilha) sem duplicar por recordId
   const mergedResults = useMemo(() => {
@@ -118,12 +119,17 @@ export function ResultsTab({
     [mergedResults]
   );
 
+  const isManuallyGradable = (q) =>
+    Boolean(q.manualGradingPending) ||
+    q.type === 'essay' ||
+    (q.type === 'web' && Number(q.totalTests ?? 0) === 0);
+
   const openDetails = (record) => {
     setSelectedRecord(record);
     const initialScores = {};
     const questions = record.payload?.questions ?? [];
     for (const q of questions) {
-      if (q.manualGradingPending || q.type === 'essay') {
+      if (isManuallyGradable(q)) {
         initialScores[q.questionId] = String(q.pointsEarned ?? 0);
       }
     }
@@ -141,7 +147,7 @@ export function ResultsTab({
     setIsSavingGrade(true);
     try {
       const updatedQuestions = selectedRecord.payload.questions.map((q) => {
-        if (q.manualGradingPending || q.type === 'essay') {
+        if (isManuallyGradable(q)) {
           const val = Math.min(
             Number(q.maxPoints ?? 1),
             Math.max(0, Number(manualScores[q.questionId] ?? q.pointsEarned ?? 0) || 0)
@@ -213,22 +219,26 @@ export function ResultsTab({
       setSelectedRecord(updatedRecord);
 
       if ((webhookUrl || '').trim()) {
-        await updateGradeInWebhook(webhookUrl, {
-          recordId: updatedRecord.recordId,
-          grade10: effectiveGrade10,
-          earnedPoints,
-          totalPoints,
-          percentage,
-          sumWithQualitative: sumQual,
-          qualitativeContribution: qualContribution,
-          behaviorBonus: bonusNum,
-          finalQualitativeGrade: finalQualGrade,
-          studentEmail: updatedRecord.studentEmail,
-          planMestraCode:
-            updatedRecord.planMestraCode || updatedRecord.payload?.planMestraCode || '',
-          finishedAt: updatedRecord.submittedAt || updatedRecord.payload?.finishedAt || '',
-          payload: updatedPayload,
-        });
+        await updateGradeInWebhook(
+          webhookUrl,
+          {
+            recordId: updatedRecord.recordId,
+            grade10: effectiveGrade10,
+            earnedPoints,
+            totalPoints,
+            percentage,
+            sumWithQualitative: sumQual,
+            qualitativeContribution: qualContribution,
+            behaviorBonus: bonusNum,
+            finalQualitativeGrade: finalQualGrade,
+            studentEmail: updatedRecord.studentEmail,
+            planMestraCode:
+              updatedRecord.planMestraCode || updatedRecord.payload?.planMestraCode || '',
+            finishedAt: updatedRecord.submittedAt || updatedRecord.payload?.finishedAt || '',
+            payload: updatedPayload,
+          },
+          adminToken
+        );
         setRemoteResults((prev) =>
           prev.map((r) => (r.recordId === updatedRecord.recordId ? updatedRecord : r))
         );
@@ -630,6 +640,27 @@ export function ResultsTab({
                         <pre className="max-h-40 overflow-auto rounded-lg bg-zinc-950 p-3 font-mono text-[11px] text-zinc-100">
                           {`<!-- HTML -->\n${q.files.html || ''}\n/* CSS */\n${q.files.css || ''}\n// JS\n${q.files.js || ''}`}
                         </pre>
+                      )}
+                      {isManuallyGradable(q) && (
+                        <div className="flex items-center gap-2 pt-1">
+                          <label className="font-medium text-zinc-600 dark:text-zinc-300">
+                            Atribuir pontuação (0 a {q.maxPoints}):
+                          </label>
+                          <input
+                            type="number"
+                            step="0.5"
+                            min="0"
+                            max={q.maxPoints}
+                            value={manualScores[q.questionId] ?? q.pointsEarned ?? 0}
+                            onChange={(e) =>
+                              setManualScores((prev) => ({
+                                ...prev,
+                                [q.questionId]: e.target.value,
+                              }))
+                            }
+                            className="w-24 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 font-mono text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                          />
+                        </div>
                       )}
                     </div>
                   )}

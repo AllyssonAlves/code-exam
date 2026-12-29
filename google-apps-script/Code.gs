@@ -3,17 +3,27 @@
  *
  * Integração dupla:
  * 1) Aba "Notas_CodeExam": log completo (inclusive texto dissertativo, código e alertas)
- *    para sincronização bidirecional com o Painel do Professor -> Notas & Entregas.
+ *    para sincronização bidirecional com o Painel do Professor -> Notas & Entregas,
+ *    com deduplicação automática por ID Registro (idempotente contra F5/reenvios).
  * 2) Aba "Respostas do Site": quando a prova tiver "Código na Plan Mestra DDS BT"
  *    (ex.: LOG-1DDS-A1), grava automaticamente nas colunas A:E entre as linhas 6 e 2005
  *    sem sobrescrever as fórmulas das colunas F:J, alimentando Notas e Boletim.
  *
- * Como instalar na sua planilha:
+ * Segurança (recomendado):
+ * - No Apps Script, abra Configurações do Projeto -> Propriedades do script e crie:
+ *   * CODEEXAM_ADMIN_TOKEN = <uma senha/token secreto forte só seu>
+ *     Protege leitura de alunos/resultados (action=students, action=results) e
+ *     atualização manual de notas (action=update_grade). Informe esse mesmo token
+ *     no Painel do Professor -> Turmas & Configurações (salvo só no seu navegador).
+ *   * CODEEXAM_REQUIRE_REGISTERED_STUDENT = true (opcional)
+ *     Quando "true", aceita envios apenas de e-mails presentes em Alunos / CodeExam_Alunos.
+ *
+ * Como instalar/atualizar na sua planilha:
  * 1. Abra a planilha "Plan Mestra DDS BT" no Google Planilhas.
  * 2. Acesse Extensões -> Apps Script.
- * 3. Cole todo este código no arquivo Code.gs e salve.
- * 4. Clique em Implantar -> Nova implantação -> Tipo: App da Web
- *    (ou Gerenciar implantações -> Editar -> Nova versão caso já exista).
+ * 3. Selecione TODO o conteúdo de Código.gs (Ctrl+A), apague e cole este arquivo inteiro.
+ * 4. Salve (Ctrl+S) e clique em Implantar -> Gerenciar implantações -> Editar -> Nova versão
+ *    (ou Nova implantação -> Tipo: App da Web caso seja a primeira vez).
  *    - Executar como: Eu (seu e-mail institucional)
  *    - Quem pode acessar: Qualquer pessoa
  * 5. Copie a URL gerada (/exec) e cole em SUBMIT_WEBHOOK_URL no arquivo src/config.js.
@@ -26,6 +36,8 @@ const SHEET_STUDENTS_NAME = 'CodeExam_Alunos';
 const SHEET_PLAN_STUDENTS_NAME = 'Alunos';
 const SITE_RESPONSES_FIRST_ROW = 6;
 const SITE_RESPONSES_MAX_ROW = 2005;
+const PROP_ADMIN_TOKEN = 'CODEEXAM_ADMIN_TOKEN';
+const PROP_REQUIRE_REGISTERED_STUDENT = 'CODEEXAM_REQUIRE_REGISTERED_STUDENT';
 
 const RESULTS_HEADERS = [
   'ID Registro',
@@ -47,6 +59,49 @@ const RESULTS_HEADERS = [
   'Status Correção',
   'Payload JSON',
 ];
+
+function getConfiguredAdminToken() {
+  try {
+    return String(
+      PropertiesService.getScriptProperties().getProperty(PROP_ADMIN_TOKEN) || ''
+    ).trim();
+  } catch (err) {
+    return '';
+  }
+}
+
+function isStrictStudentCheckEnabled() {
+  try {
+    return (
+      String(
+        PropertiesService.getScriptProperties().getProperty(
+          PROP_REQUIRE_REGISTERED_STUDENT
+        ) || ''
+      )
+        .trim()
+        .toLowerCase() === 'true'
+    );
+  } catch (err) {
+    return false;
+  }
+}
+
+function verifyAdminToken(providedToken) {
+  const configured = getConfiguredAdminToken();
+  if (!configured) {
+    return { ok: true, required: false };
+  }
+  const received = String(providedToken || '').trim();
+  if (received && received === configured) {
+    return { ok: true, required: true };
+  }
+  return {
+    ok: false,
+    required: true,
+    error:
+      'Acesso não autorizado. Informe o Token Administrativo configurado no Apps Script em Turmas & Configurações.',
+  };
+}
 
 function getMasterSpreadsheet() {
   return (
@@ -78,6 +133,50 @@ function getHeaderIndexMap(sheet) {
     }
   }
   return map;
+}
+
+function isStudentRegisteredInPlan(ss, studentEmail) {
+  const email = String(studentEmail || '').trim().toLowerCase();
+  if (!email) return false;
+
+  const stuSheet = ss.getSheetByName(SHEET_STUDENTS_NAME);
+  if (stuSheet && stuSheet.getLastRow() > 1) {
+    const rows = stuSheet.getRange(2, 2, stuSheet.getLastRow() - 1, 1).getValues();
+    for (let i = 0; i < rows.length; i += 1) {
+      if (String(rows[i][0] || '').trim().toLowerCase() === email) {
+        return true;
+      }
+    }
+  }
+
+  const planStudentsSheet = ss.getSheetByName(SHEET_PLAN_STUDENTS_NAME);
+  if (planStudentsSheet && planStudentsSheet.getLastRow() >= 6) {
+    const rows = planStudentsSheet
+      .getRange(6, 5, planStudentsSheet.getLastRow() - 5, 1)
+      .getValues();
+    for (let i = 0; i < rows.length; i += 1) {
+      if (String(rows[i][0] || '').trim().toLowerCase() === email) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+function findExistingRecordRow(sheet, col, recordId) {
+  const target = String(recordId || '').trim();
+  if (!target || sheet.getLastRow() <= 1) return -1;
+  const idIdx = col['ID Registro'] !== undefined ? col['ID Registro'] : 0;
+  const values = sheet
+    .getRange(2, idIdx + 1, sheet.getLastRow() - 1, 1)
+    .getValues();
+  for (let i = 0; i < values.length; i += 1) {
+    if (String(values[i][0] || '').trim() === target) {
+      return i + 2; // 1-indexed sheet row
+    }
+  }
+  return -1;
 }
 
 function ensureSiteResponseRowFormulas(siteSheet, targetRow) {
@@ -131,6 +230,9 @@ function upsertSiteResponseRow(ss, opts) {
       const rowCode = String(rangeValues[i][2] || '').trim().toUpperCase();
       if (rowEmail === email && rowCode === code) {
         const targetRow = SITE_RESPONSES_FIRST_ROW + i;
+        if (!opts.preserveDate) {
+          siteSheet.getRange(targetRow, 1).setValue(validDate);
+        }
         siteSheet.getRange(targetRow, 4, 1, 2).setValues([[earned, total]]);
         ensureSiteResponseRowFormulas(siteSheet, targetRow);
         return {
@@ -179,15 +281,28 @@ function jsonResponse(obj) {
 function doGet(e) {
   try {
     const action = (e && e.parameter && e.parameter.action) || 'results';
+    const providedToken = (e && e.parameter && e.parameter.token) || '';
     const ss = getMasterSpreadsheet();
 
     if (action === 'ping') {
+      const auth = verifyAdminToken(providedToken);
       return jsonResponse({
         ok: true,
         spreadsheetName: ss.getName(),
         spreadsheetId: ss.getId(),
         sheetName: SHEET_RESULTS_NAME,
         hasSiteResponsesSheet: Boolean(ss.getSheetByName(SHEET_SITE_RESPONSES_NAME)),
+        adminTokenRequired: auth.required,
+        adminTokenValid: auth.ok,
+      });
+    }
+
+    const auth = verifyAdminToken(providedToken);
+    if (!auth.ok) {
+      return jsonResponse({
+        ok: false,
+        unauthorized: true,
+        error: auth.error,
       });
     }
 
@@ -218,7 +333,7 @@ function doGet(e) {
             const yearPrefix = turma.charAt(0);
             const yearLabel =
               yearPrefix === '1' || yearPrefix === '2' || yearPrefix === '3'
-                ? `${yearPrefix}º Ano`
+                ? yearPrefix + 'º Ano'
                 : '';
             return {
               registration: String(r[0] || '').trim(),
@@ -257,7 +372,7 @@ function doGet(e) {
       try {
         const rawJson = r[payloadIdx];
         parsedPayload = rawJson ? JSON.parse(String(rawJson)) : null;
-      } catch (_) {
+      } catch (err) {
         parsedPayload = null;
       }
 
@@ -312,6 +427,23 @@ function doPost(e) {
 
     // Atualização de nota após correção dissertativa no Painel do Professor
     if (data.action === 'update_grade' && data.recordId) {
+      const providedToken =
+        data.adminToken || (e && e.parameter && e.parameter.token) || '';
+      const auth = verifyAdminToken(providedToken);
+      if (!auth.ok) {
+        return jsonResponse({
+          ok: false,
+          unauthorized: true,
+          error: auth.error,
+        });
+      }
+
+      const gradeVal = Number(data.grade10 || 0);
+      const earnedVal = Number(data.earnedPoints || 0);
+      if (isNaN(gradeVal) || gradeVal < 0 || gradeVal > 10 || isNaN(earnedVal) || earnedVal < 0) {
+        return jsonResponse({ ok: false, error: 'Valores de nota inválidos.' });
+      }
+
       const rows = sheet.getDataRange().getValues();
       const idIdx = col['ID Registro'] !== undefined ? col['ID Registro'] : 0;
 
@@ -324,8 +456,8 @@ function doPost(e) {
             }
           };
 
-          setByHeader('Nota (0-10)', Number(data.grade10 || 0));
-          setByHeader('Pontos Obtidos', Number(data.earnedPoints || 0));
+          setByHeader('Nota (0-10)', gradeVal);
+          setByHeader('Pontos Obtidos', earnedVal);
           if (data.totalPoints !== undefined) {
             setByHeader('Pontos Totais', Number(data.totalPoints || 0));
           }
@@ -365,19 +497,21 @@ function doPost(e) {
             data.sumWithQualitative ||
               (data.payload && data.payload.score && data.payload.score.sumWithQualitative)
           );
-          const qualEarned =
-            data.finalQualitativeGrade !== undefined && data.finalQualitativeGrade !== null
-              ? Number(data.finalQualitativeGrade)
-              : isQualSum &&
-                  data.qualitativeContribution !== undefined &&
-                  data.qualitativeContribution !== null
-                ? Number(data.qualitativeContribution)
-                : Number(data.earnedPoints || 0);
-          const qualTotal =
-            isQualSum ||
-            (data.finalQualitativeGrade !== undefined && data.finalQualitativeGrade !== null)
-              ? 10
-              : targetTotal;
+
+          let qualEarned = earnedVal;
+          if (data.finalQualitativeGrade !== undefined && data.finalQualitativeGrade !== null) {
+            qualEarned = Number(data.finalQualitativeGrade);
+          } else if (
+            isQualSum &&
+            data.qualitativeContribution !== undefined &&
+            data.qualitativeContribution !== null
+          ) {
+            qualEarned = Number(data.qualitativeContribution);
+          }
+
+          const hasFinalQual =
+            data.finalQualitativeGrade !== undefined && data.finalQualitativeGrade !== null;
+          const qualTotal = isQualSum || hasFinalQual ? 10 : targetTotal;
 
           const siteRes = upsertSiteResponseRow(ss, {
             finishedAt: targetDate,
@@ -386,6 +520,7 @@ function doPost(e) {
             earnedPoints: qualEarned,
             totalPoints: qualTotal,
             allowUpdateExisting: true,
+            preserveDate: true,
           });
 
           return jsonResponse({
@@ -400,24 +535,107 @@ function doPost(e) {
       return jsonResponse({ ok: false, error: 'Registro não encontrado para atualização.' });
     }
 
+    // Validação básica do payload de envio do aluno
+    const studentEmail = String(data.studentEmail || '').trim().toLowerCase();
+    const examId = String(data.examId || '').trim();
+    if (!examId || !studentEmail || studentEmail.indexOf('@') === -1) {
+      return jsonResponse({
+        ok: false,
+        error: 'Envio inválido: e-mail institucional ou ID da avaliação ausente.',
+      });
+    }
+
+    if (isStrictStudentCheckEnabled() && !isStudentRegisteredInPlan(ss, studentEmail)) {
+      return jsonResponse({
+        ok: false,
+        error: 'E-mail institucional não encontrado na lista de alunos da Plan Mestra.',
+      });
+    }
+
+    const score = data.score || {};
+    const earnedPointsNum = Number(score.earnedPoints || 0);
+    const totalPointsNum = Number(score.totalPoints || 0);
+    const grade10Num = Number(score.grade10 || 0);
+    if (
+      isNaN(earnedPointsNum) ||
+      isNaN(totalPointsNum) ||
+      isNaN(grade10Num) ||
+      totalPointsNum <= 0 ||
+      earnedPointsNum < 0 ||
+      earnedPointsNum > totalPointsNum + 0.05 ||
+      grade10Num < 0 ||
+      grade10Num > 10
+    ) {
+      return jsonResponse({
+        ok: false,
+        error: 'Envio inválido: pontuação fora dos limites esperados.',
+      });
+    }
+
     // Novo envio de prova / atividade
     const recordId =
       data.recordId ||
-      (data.examId || 'exam') +
+      examId +
         '__' +
-        (data.studentEmail || data.studentName || 'aluno') +
+        studentEmail +
         '__' +
         (data.finishedAt || new Date().toISOString());
 
+    const planMestraCode = String(data.planMestraCode || '').trim().toUpperCase();
+    const isQualSumNew = Boolean(score.sumWithQualitative);
+    const qualMaxNew = Math.min(
+      10,
+      Math.max(0.5, Number(score.qualitativeMaxPoints || 4))
+    );
+    const computedQualContribution =
+      isQualSumNew && totalPointsNum > 0
+        ? Number(((earnedPointsNum / totalPointsNum) * qualMaxNew).toFixed(1))
+        : 0;
+
+    let siteEarnedNew = earnedPointsNum;
+    if (isQualSumNew) {
+      const parsedQualContribution = Number(score.qualitativeContribution);
+      const hasValidQual =
+        score.qualitativeContribution !== null &&
+        score.qualitativeContribution !== undefined &&
+        !isNaN(parsedQualContribution);
+      const rawQual = hasValidQual
+        ? Math.min(parsedQualContribution, computedQualContribution)
+        : computedQualContribution;
+      siteEarnedNew = Math.min(qualMaxNew, Math.max(0, rawQual));
+    }
+    const siteTotalNew = isQualSumNew ? 10 : totalPointsNum;
+
+    // Deduplicação idempotente por recordId (evita duplicatas em F5 ou cliques repetidos)
+    const existingRow = findExistingRecordRow(sheet, col, recordId);
+    if (existingRow > 0) {
+      const siteResExisting = upsertSiteResponseRow(ss, {
+        finishedAt: data.finishedAt,
+        studentEmail: studentEmail,
+        planMestraCode: planMestraCode,
+        earnedPoints: siteEarnedNew,
+        totalPoints: siteTotalNew,
+        allowUpdateExisting: true,
+        preserveDate: true,
+      });
+
+      return jsonResponse({
+        ok: true,
+        deduplicated: true,
+        recordId: recordId,
+        syncedToSiteResponses: siteResExisting.syncedToSiteResponses,
+        siteResponseRow: siteResExisting.row || null,
+        siteResponseReason: siteResExisting.reason || null,
+      });
+    }
+
     const hasManual =
-      Boolean(data.score && data.score.hasManualQuestions) ||
+      Boolean(score.hasManualQuestions) ||
       (Array.isArray(data.questions) &&
         data.questions.some((q) => q.manualGradingPending));
 
     const statusText = hasManual ? 'Aguardando correção' : 'Corrigida';
-    const score = data.score || {};
     const antiCheat = data.antiCheat || {};
-    const planMestraCode = String(data.planMestraCode || '').trim().toUpperCase();
 
     const valueByHeader = {
       'ID Registro': recordId,
@@ -426,13 +644,13 @@ function doPost(e) {
       'Turma': data.studentClass || '',
       'Disciplina': data.subject || '',
       'Avaliação': data.examTitle || '',
-      'ID Avaliação': data.examId || '',
+      'ID Avaliação': examId,
       'Código Plan Mestra': planMestraCode,
       'Aluno': data.studentName || '',
-      'E-mail Institucional': data.studentEmail || '',
-      'Nota (0-10)': Number(score.grade10 || 0),
-      'Pontos Obtidos': Number(score.earnedPoints || 0),
-      'Pontos Totais': Number(score.totalPoints || 0),
+      'E-mail Institucional': studentEmail,
+      'Nota (0-10)': grade10Num,
+      'Pontos Obtidos': earnedPointsNum,
+      'Pontos Totais': totalPointsNum,
       'Percentual (%)': Number(score.percentage || 0),
       'Tempo Gasto': data.timeSpentFormatted || '',
       'Alertas Anti-Cola': Number(antiCheat.tabSwitchCount || 0),
@@ -449,25 +667,19 @@ function doPost(e) {
     });
     sheet.appendRow(newRow);
 
-    const isQualSumNew = Boolean(score.sumWithQualitative);
-    const siteEarnedNew =
-      isQualSumNew && score.qualitativeContribution !== null && score.qualitativeContribution !== undefined
-        ? Number(score.qualitativeContribution)
-        : Number(score.earnedPoints || 0);
-    const siteTotalNew = isQualSumNew ? 10 : Number(score.totalPoints || 0);
-
     const siteRes = upsertSiteResponseRow(ss, {
       finishedAt: data.finishedAt,
-      studentEmail: data.studentEmail,
+      studentEmail: studentEmail,
       planMestraCode: planMestraCode,
       earnedPoints: siteEarnedNew,
       totalPoints: siteTotalNew,
-      allowUpdateExisting: false,
+      allowUpdateExisting: true,
+      preserveDate: false,
     });
 
     return jsonResponse({
       ok: true,
-      recordId,
+      recordId: recordId,
       syncedToSiteResponses: siteRes.syncedToSiteResponses,
       siteResponseRow: siteRes.row || null,
       siteResponseReason: siteRes.reason || null,

@@ -178,9 +178,11 @@ export function calculateExamResult({ exam, answers, codeTestResults }) {
   const qualitativeMaxPoints = sumWithQualitative
     ? Math.min(10, Math.max(0.5, Number(exam.qualitativeMaxPoints ?? 4) || 4))
     : null;
+  // Usa sempre totalPoints (não autoGradablePoints) para não inflar a parcela
+  // qualitativa antes da correção manual de questões dissertativas/web.
   const qualitativeContribution =
-    sumWithQualitative && denominator > 0
-      ? Number(((roundedEarned / denominator) * qualitativeMaxPoints).toFixed(1))
+    sumWithQualitative && totalPoints > 0
+      ? Number(((roundedEarned / totalPoints) * qualitativeMaxPoints).toFixed(1))
       : null;
 
   return {

@@ -26,6 +26,7 @@ export function StudentsTab({
   students,
   submissions = {},
   webhookUrl = '',
+  adminToken = '',
   onUpdateStudents,
   onClearStudentSubmissions,
 }) {
@@ -56,7 +57,7 @@ export function StudentsTab({
     setIsSyncingStudents(true);
     setSyncStudentsMsg({ tone: '', text: '' });
     try {
-      const sheetStudents = await fetchStudentsFromWebhook(cleanUrl);
+      const sheetStudents = await fetchStudentsFromWebhook(cleanUrl, adminToken);
       const defaultHash = await hashPassword('aluno123');
       const byEmail = new Map(
         students.map((s) => [String(s.email || '').trim().toLowerCase(), s])

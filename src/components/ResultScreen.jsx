@@ -24,6 +24,9 @@ export function ResultScreen({
   studentYear,
   studentClass,
   webhookUrl,
+  alreadySynced = false,
+  initialSyncMessage = '',
+  onMarkSynced,
   result,
   timeSpentSeconds,
   tabSwitchLog,
@@ -34,9 +37,16 @@ export function ResultScreen({
   onToggleTheme,
   onRestart,
 }) {
-  const [submitStatus, setSubmitStatus] = useState('idle'); // 'idle' | 'sending' | 'sent' | 'error'
-  const [submitMessage, setSubmitMessage] = useState('');
-  const sentOnceRef = useRef(false);
+  const [submitStatus, setSubmitStatus] = useState(() =>
+    alreadySynced ? 'sent' : 'idle'
+  ); // 'idle' | 'sending' | 'sent' | 'error'
+  const [submitMessage, setSubmitMessage] = useState(() =>
+    alreadySynced
+      ? initialSyncMessage ||
+        'Cópia do resultado já sincronizada com a Plan Mestra.'
+      : ''
+  );
+  const sentOnceRef = useRef(alreadySynced);
 
   const targetWebhook = (webhookUrl || SUBMIT_WEBHOOK_URL || '').trim();
 
@@ -87,11 +97,14 @@ export function ResultScreen({
       const res = await submitResultToWebhook(targetWebhook, payload);
       setSubmitStatus('sent');
       const syncedSite = Boolean(res?.data?.syncedToSiteResponses);
-      setSubmitMessage(
-        syncedSite
+      const wasDedup = Boolean(res?.data?.deduplicated);
+      const msg = wasDedup
+        ? 'Resultado já registrado na Plan Mestra (reenvio deduplicado automaticamente).'
+        : syncedSite
           ? 'Cópia enviada com sucesso para a Plan Mestra (Notas_CodeExam + Respostas do Site / Boletim).'
-          : 'Cópia do resultado enviada com sucesso para a Plan Mestra / API configurada.'
-      );
+          : 'Cópia do resultado enviada com sucesso para a Plan Mestra / API configurada.';
+      setSubmitMessage(msg);
+      onMarkSynced?.(msg);
     } catch (err) {
       setSubmitStatus('error');
       setSubmitMessage(
@@ -217,7 +230,8 @@ export function ResultScreen({
                 </div>
                 {result.sumWithQualitative && result.qualitativeContribution !== null && (
                   <div className="mt-1 text-[11px] font-semibold text-violet-600 dark:text-violet-300">
-                    Soma Qualitativa: +{result.qualitativeContribution.toFixed(1)} /{' '}
+                    Soma Qualitativa{result.hasManualQuestions ? ' (parcial)' : ''}: +
+                    {result.qualitativeContribution.toFixed(1)} /{' '}
                     {result.qualitativeMaxPoints} pts
                   </div>
                 )}

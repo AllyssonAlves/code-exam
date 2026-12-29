@@ -449,6 +449,17 @@ export function App() {
     });
   }, []);
 
+  const handleMarkSessionSynced = useCallback((syncMessage) => {
+    setSession((prev) => {
+      if (!prev || prev.status !== 'finished') return prev;
+      return {
+        ...prev,
+        webhookSynced: true,
+        webhookSyncMessage: syncMessage || '',
+      };
+    });
+  }, []);
+
   const handleRestart = () => {
     clearSession();
     setSession(null);
@@ -491,6 +502,9 @@ export function App() {
         studentYear={session.studentYear}
         studentClass={session.studentClass}
         webhookUrl={settings.webhookUrl}
+        alreadySynced={Boolean(session.webhookSynced)}
+        initialSyncMessage={session.webhookSyncMessage ?? ''}
+        onMarkSynced={handleMarkSessionSynced}
         result={result}
         timeSpentSeconds={session.timeSpentSeconds ?? 0}
         tabSwitchLog={session.tabSwitchLog ?? []}

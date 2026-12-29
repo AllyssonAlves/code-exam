@@ -273,9 +273,6 @@
       "shuffleQuestions": true,
       "shuffleOptions": true,
       "showCorrectionOnResult": false,
-      "shuffleQuestions": true,
-      "shuffleOptions": true,
-      "showCorrectionOnResult": true,
       "instructions": [
         "Avaliação destinada às turmas do 2º Ano.",
         "Na questão prática, use 'Executar Código' e 'Rodar Testes' antes de finalizar.",
