@@ -183,3 +183,46 @@ export async function updateGradeInWebhook(url, updatePayload, adminToken = '') 
 
   return json ?? { ok: true };
 }
+
+export async function fetchStudentSubmissionsFromWebhook(url, studentEmail) {
+  const cleanUrl = (url || '').trim();
+  const cleanEmail = (studentEmail || '').trim().toLowerCase();
+  if (!cleanUrl || !cleanEmail) return {};
+
+  const endpoint = buildUrlWithParams(cleanUrl, {
+    action: 'student_submissions',
+    email: cleanEmail,
+  });
+  const response = await fetch(endpoint, {
+    method: 'GET',
+  });
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+  const data = await parseJsonBodySafe(response);
+  if (!data || data.ok === false) {
+    return {};
+  }
+  return data.submissions && typeof data.submissions === 'object' ? data.submissions : {};
+}
+
+export async function fetchPlanCodesFromWebhook(url, adminToken = '') {
+  const cleanUrl = (url || '').trim();
+  if (!cleanUrl) return [];
+
+  const endpoint = buildUrlWithParams(cleanUrl, {
+    action: 'plan_codes',
+    token: adminToken,
+  });
+  const response = await fetch(endpoint, {
+    method: 'GET',
+  });
+  if (!response.ok) {
+    return [];
+  }
+  const data = await parseJsonBodySafe(response);
+  if (!data || data.ok === false || !Array.isArray(data.codes)) {
+    return [];
+  }
+  return data.codes;
+}

@@ -161,6 +161,51 @@ export function saveStudentSubmission(studentEmail, examId, submissionSummary) {
   return next;
 }
 
+export function mergeStudentSubmissions(studentEmail, remoteByExam) {
+  const emailKey = (studentEmail ?? '').trim().toLowerCase();
+  if (!emailKey || !remoteByExam || typeof remoteByExam !== 'object') {
+    return loadSubmissions();
+  }
+  const current = loadSubmissions();
+  const existingForStudent = { ...(current[emailKey] ?? {}) };
+  let changed = false;
+
+  for (const [examId, remoteSub] of Object.entries(remoteByExam)) {
+    if (!examId || !remoteSub) continue;
+    const localSub = existingForStudent[examId];
+    if (!localSub) {
+      existingForStudent[examId] = remoteSub;
+      changed = true;
+      continue;
+    }
+
+    const remoteIsGraded = remoteSub.correctionStatus !== 'Aguardando correção';
+    const localIsPending = localSub.correctionStatus === 'Aguardando correção';
+    const remoteHasFeedback =
+      Boolean(remoteSub.teacherFeedback) ||
+      (Array.isArray(remoteSub.questionFeedbacks) && remoteSub.questionFeedbacks.length > 0);
+    const remoteIsNewer =
+      String(remoteSub.submittedAt || '') >= String(localSub.submittedAt || '');
+
+    if (remoteIsNewer || (remoteIsGraded && localIsPending) || remoteHasFeedback) {
+      existingForStudent[examId] = {
+        ...localSub,
+        ...remoteSub,
+      };
+      changed = true;
+    }
+  }
+
+  if (!changed) return current;
+
+  const next = {
+    ...current,
+    [emailKey]: existingForStudent,
+  };
+  writeJson(APP_CONFIG.submissionsStorageKey, next);
+  return next;
+}
+
 export function clearStudentSubmissions(studentEmail) {
   const emailKey = (studentEmail ?? '').trim().toLowerCase();
   const current = loadSubmissions();

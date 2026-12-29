@@ -21,6 +21,7 @@ import {
   loadSettings,
   loadStudents,
   loadSubmissions,
+  mergeStudentSubmissions,
   resetCatalogToDefault,
   resetStudentsToDefault,
   saveAuthenticatedStudent,
@@ -30,6 +31,7 @@ import {
   saveStudentSubmission,
   saveStudents,
 } from './utils/store';
+import { fetchStudentSubmissionsFromWebhook } from './utils/sheetsSync';
 import { runPythonTests } from './utils/pyodideRunner';
 import { runSqlTests } from './utils/sqlRunner';
 import { runWebTests } from './utils/webRunner';
@@ -46,6 +48,7 @@ export function App() {
 
   const [teacherModalOpen, setTeacherModalOpen] = useState(false);
   const [teacherMode, setTeacherMode] = useState(false);
+  const [isSyncingStudentSubs, setIsSyncingStudentSubs] = useState(false);
 
   const [theme, setTheme] = useState(() => loadTheme());
   const [session, setSession] = useState(() => loadSession());
@@ -197,6 +200,12 @@ export function App() {
             totalPoints: resultSummary.totalPoints,
             timeSpentSeconds,
             autoFinished,
+            correctionStatus: resultSummary.hasManualQuestions
+              ? 'Aguardando correção'
+              : 'Corrigida',
+            sumWithQualitative: resultSummary.sumWithQualitative,
+            qualitativeMaxPoints: resultSummary.qualitativeMaxPoints,
+            qualitativeContribution: resultSummary.qualitativeContribution,
           });
           setSubmissions(nextSubs);
         }
@@ -355,6 +364,16 @@ export function App() {
     setResultsLog(nextLog);
 
     if (updatedRecord.studentEmail && updatedRecord.examId) {
+      const qFeedbacks = (updatedRecord.payload?.questions ?? [])
+        .filter((q) => String(q.teacherFeedback || '').trim() !== '')
+        .map((q) => ({
+          questionId: q.questionId,
+          title: q.title,
+          feedback: String(q.teacherFeedback || '').trim(),
+          pointsEarned: Number(q.pointsEarned ?? 0),
+          maxPoints: Number(q.maxPoints ?? 0),
+        }));
+
       const nextSubs = saveStudentSubmission(updatedRecord.studentEmail, updatedRecord.examId, {
         submittedAt: updatedRecord.submittedAt,
         grade10: updatedRecord.grade10,
@@ -363,10 +382,51 @@ export function App() {
         totalPoints: updatedRecord.totalPoints,
         timeSpentSeconds: updatedRecord.payload?.timeSpentSeconds ?? 0,
         autoFinished: Boolean(updatedRecord.payload?.autoFinished),
+        correctionStatus: updatedRecord.correctionStatus || 'Corrigida',
+        teacherFeedback: String(updatedRecord.payload?.teacherFeedback || '').trim(),
+        questionFeedbacks: qFeedbacks,
+        sumWithQualitative: Boolean(updatedRecord.payload?.score?.sumWithQualitative),
+        qualitativeMaxPoints: updatedRecord.payload?.score?.qualitativeMaxPoints ?? null,
+        qualitativeContribution: updatedRecord.payload?.score?.qualitativeContribution ?? null,
+        behaviorBonus: updatedRecord.payload?.score?.behaviorBonus ?? null,
+        finalQualitativeGrade: updatedRecord.payload?.score?.finalQualitativeGrade ?? null,
       });
       setSubmissions(nextSubs);
     }
   };
+
+  const syncStudentSubmissionsFromSheets = useCallback(
+    async (studentEmail) => {
+      const cleanEmail = (studentEmail || '').trim().toLowerCase();
+      const cleanUrl = (settings.webhookUrl || '').trim();
+      if (!cleanEmail || !cleanUrl) return;
+      setIsSyncingStudentSubs(true);
+      try {
+        const remoteMap = await fetchStudentSubmissionsFromWebhook(cleanUrl, cleanEmail);
+        if (remoteMap && Object.keys(remoteMap).length > 0) {
+          const merged = mergeStudentSubmissions(cleanEmail, remoteMap);
+          setSubmissions(merged);
+        }
+      } catch {
+        // Silencioso para não atrapalhar acesso offline
+      } finally {
+        setIsSyncingStudentSubs(false);
+      }
+    },
+    [settings.webhookUrl]
+  );
+
+  useEffect(() => {
+    if (!authenticatedStudent?.email || teacherMode || session?.status === 'in_progress') {
+      return;
+    }
+    syncStudentSubmissionsFromSheets(authenticatedStudent.email);
+  }, [
+    authenticatedStudent?.email,
+    teacherMode,
+    session?.status,
+    syncStudentSubmissionsFromSheets,
+  ]);
 
   const handleStartExam = ({
     studentName,
@@ -553,6 +613,11 @@ export function App() {
         students={students}
         settings={settings}
         studentSubmissions={activeStudentSubmissions}
+        isSyncingSubmissions={isSyncingStudentSubs}
+        onRefreshSubmissions={() =>
+          authenticatedStudent?.email &&
+          syncStudentSubmissionsFromSheets(authenticatedStudent.email)
+        }
         authenticatedStudent={authenticatedStudent}
         onStudentLogin={handleStudentLogin}
         onStudentLogout={handleStudentLogout}

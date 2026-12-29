@@ -13,7 +13,9 @@ import {
   LogOut,
   Mail,
   Maximize,
+  MessageSquareText,
   Play,
+  RefreshCw,
   Shield,
   ShieldAlert,
   UserCheck,
@@ -31,6 +33,8 @@ export function StartScreen({
   students,
   settings,
   studentSubmissions = {},
+  isSyncingSubmissions = false,
+  onRefreshSubmissions,
   authenticatedStudent,
   onStudentLogin,
   onStudentLogout,
@@ -407,6 +411,23 @@ export function StartScreen({
                   </div>
                 )}
 
+                {(settings?.webhookUrl || '').trim() && onRefreshSubmissions && (
+                  <button
+                    type="button"
+                    onClick={onRefreshSubmissions}
+                    disabled={isSyncingSubmissions}
+                    title="Sincronizar notas e correções da Plan Mestra"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/80 px-3 py-1.5 text-xs font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-60 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                  >
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 ${isSyncingSubmissions ? 'animate-spin' : ''}`}
+                    />
+                    <span className="hidden sm:inline">
+                      {isSyncingSubmissions ? 'Atualizando...' : 'Atualizar notas'}
+                    </span>
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={onStudentLogout}
@@ -543,10 +564,17 @@ export function StartScreen({
                                   )}
                                 </div>
                                 {isDone ? (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
-                                    <CheckCircle2 className="h-3 w-3" />
-                                    Concluída · {Number(submission.grade10 ?? 0).toFixed(1)}
-                                  </span>
+                                  submission.correctionStatus === 'Aguardando correção' ? (
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:text-blue-300">
+                                      <Clock className="h-3 w-3" />
+                                      Entregue · Aguard. correção
+                                    </span>
+                                  ) : (
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
+                                      <CheckCircle2 className="h-3 w-3" />
+                                      Concluída · {Number(submission.grade10 ?? 0).toFixed(1)}
+                                    </span>
+                                  )
                                 ) : (
                                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
                                     <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
@@ -689,20 +717,82 @@ export function StartScreen({
                     {selectedSubmission ? (
                       <div className="mt-7 space-y-3 border-t border-zinc-200/80 pt-5 dark:border-zinc-800/80">
                         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs">
-                          <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300">
-                            <CheckCircle2 className="h-4 w-4 shrink-0" />
-                            <span>
-                              Você já concluiu esta avaliação em{' '}
+                          <div className="space-y-0.5 text-emerald-800 dark:text-emerald-300">
+                            <div className="flex items-center gap-2">
+                              <CheckCircle2 className="h-4 w-4 shrink-0" />
+                              <span>
+                                Você já concluiu esta avaliação em{' '}
+                                <strong>
+                                  {selectedSubmission.submittedAt
+                                    ? new Date(selectedSubmission.submittedAt).toLocaleString('pt-BR')
+                                    : 'registro sincronizado'}
+                                </strong>
+                                .
+                              </span>
+                            </div>
+                            <div className="pl-6 text-[11px] opacity-90">
+                              Status:{' '}
                               <strong>
-                                {new Date(selectedSubmission.submittedAt).toLocaleString('pt-BR')}
+                                {selectedSubmission.correctionStatus === 'Aguardando correção'
+                                  ? 'Aguardando correção docente'
+                                  : 'Corrigida'}
                               </strong>
-                              .
-                            </span>
+                              {selectedSubmission.sumWithQualitative &&
+                                selectedSubmission.qualitativeContribution !== null &&
+                                selectedSubmission.qualitativeContribution !== undefined && (
+                                  <span>
+                                    {' '}
+                                    · Soma Qualitativa: +
+                                    {Number(selectedSubmission.qualitativeContribution).toFixed(1)}/
+                                    {selectedSubmission.qualitativeMaxPoints ?? 4} pts
+                                    {selectedSubmission.behaviorBonus !== null &&
+                                      selectedSubmission.behaviorBonus !== undefined &&
+                                      ` (+${Number(selectedSubmission.behaviorBonus).toFixed(1)} comport.)`}
+                                  </span>
+                                )}
+                            </div>
                           </div>
                           <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300">
-                            Nota: {Number(selectedSubmission.grade10 ?? 0).toFixed(1)} / 10.0
+                            {selectedSubmission.correctionStatus === 'Aguardando correção'
+                              ? `Parcial: ${Number(selectedSubmission.grade10 ?? 0).toFixed(1)} / 10.0`
+                              : `Nota: ${Number(selectedSubmission.grade10 ?? 0).toFixed(1)} / 10.0`}
                           </span>
                         </div>
+
+                        {(selectedSubmission.teacherFeedback ||
+                          (selectedSubmission.questionFeedbacks ?? []).length > 0) && (
+                          <div className="space-y-2 rounded-xl border border-blue-500/25 bg-blue-500/[0.06] px-4 py-3 text-xs">
+                            <div className="flex items-center gap-1.5 font-semibold text-blue-800 dark:text-blue-300">
+                              <MessageSquareText className="h-4 w-4 shrink-0" />
+                              <span>Feedback do Professor</span>
+                            </div>
+                            {selectedSubmission.teacherFeedback && (
+                              <p className="whitespace-pre-wrap leading-relaxed text-zinc-700 dark:text-zinc-200">
+                                {selectedSubmission.teacherFeedback}
+                              </p>
+                            )}
+                            {(selectedSubmission.questionFeedbacks ?? []).length > 0 && (
+                              <div className="space-y-1.5 pt-1">
+                                {selectedSubmission.questionFeedbacks.map((qf, idx) => (
+                                  <div
+                                    key={`${qf.questionId || idx}`}
+                                    className="rounded-lg border border-blue-500/20 bg-white/80 px-3 py-2 dark:bg-zinc-900/70"
+                                  >
+                                    <div className="flex items-center justify-between gap-2 font-medium text-zinc-800 dark:text-zinc-200">
+                                      <span>{qf.title}</span>
+                                      <span className="font-mono text-[11px] text-zinc-500">
+                                        {qf.pointsEarned}/{qf.maxPoints} pts
+                                      </span>
+                                    </div>
+                                    <p className="mt-0.5 whitespace-pre-wrap text-[11px] text-zinc-600 dark:text-zinc-300">
+                                      {qf.feedback}
+                                    </p>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
                     ) : (
                       <div className="mt-7 border-t border-zinc-200/80 pt-5 dark:border-zinc-800/80">

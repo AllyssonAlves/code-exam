@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Code2,
   Database,
@@ -10,6 +10,27 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { fetchPlanCodesFromWebhook } from '../../utils/sheetsSync';
+
+const DEFAULT_PLAN_MESTRA_CODES = [
+  'INF-1DDS-A1',
+  'INF-1DDS-A2',
+  'INF-1DDS-A3',
+  'LOG-1DDS-A1',
+  'LOG-1DDS-A2',
+  'LOG-1DDS-A3',
+  'WEB-2DDS-A1',
+  'WEB-2DDS-A2',
+  'WEB-2DDS-A3',
+  'BDD-2DDS-A1',
+  'BDD-2DDS-A2',
+  'BDD-2DDS-A3',
+  'DIU-2DDS-A1',
+  'DIU-2DDS-A2',
+  'DIU-2DDS-A3',
+  'APS-2DDS-A1',
+  'POO-2DDS-A1',
+];
 
 function createEmptyMcQuestion(idx) {
   return {
@@ -142,9 +163,38 @@ function getQuestionTypeLabel(type) {
   }
 }
 
-export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
+export function ExamEditorModal({
+  years,
+  initialExam,
+  webhookUrl = '',
+  adminToken = '',
+  onSave,
+  onClose,
+}) {
   const defaultYear = initialExam?.year ?? years[0]?.id ?? '1º Ano';
   const defaultYearObj = years.find((y) => y.id === defaultYear) ?? years[0];
+  const [remotePlanCodes, setRemotePlanCodes] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    const cleanUrl = (webhookUrl || '').trim();
+    if (!cleanUrl) return undefined;
+    fetchPlanCodesFromWebhook(cleanUrl, adminToken)
+      .then((codes) => {
+        if (active && Array.isArray(codes) && codes.length > 0) {
+          setRemotePlanCodes(codes);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [webhookUrl, adminToken]);
+
+  const planCodeSuggestions = useMemo(() => {
+    const merged = new Set([...remotePlanCodes, ...DEFAULT_PLAN_MESTRA_CODES]);
+    return Array.from(merged).sort();
+  }, [remotePlanCodes]);
 
   const [draft, setDraft] = useState(() => {
     if (initialExam) {
@@ -530,25 +580,14 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
                 className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 font-mono text-xs text-zinc-900 outline-none focus:border-emerald-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
               />
               <datalist id="plan-mestra-codes">
-                <option value="INF-1DDS-A1" />
-                <option value="INF-1DDS-A2" />
-                <option value="INF-1DDS-A3" />
-                <option value="LOG-1DDS-A1" />
-                <option value="LOG-1DDS-A2" />
-                <option value="LOG-1DDS-A3" />
-                <option value="WEB-2DDS-A1" />
-                <option value="WEB-2DDS-A2" />
-                <option value="WEB-2DDS-A3" />
-                <option value="BDD-2DDS-A1" />
-                <option value="BDD-2DDS-A2" />
-                <option value="BDD-2DDS-A3" />
-                <option value="DIU-2DDS-A1" />
-                <option value="DIU-2DDS-A2" />
-                <option value="DIU-2DDS-A3" />
-                <option value="APS-2DDS-A1" />
-                <option value="POO-2DDS-A1" />
+                {planCodeSuggestions.map((code) => (
+                  <option key={code} value={code} />
+                ))}
               </datalist>
               <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                {remotePlanCodes.length > 0
+                  ? `${remotePlanCodes.length} código(s) sincronizado(s) da Plan Mestra · `
+                  : ''}
                 Padrão da planilha por disciplina semestral: <code>A1/A4</code> Parcial ·{' '}
                 <code>A2/A5</code> Qualitativa (soma com comportamento) ·{' '}
                 <code>A3/A6</code> Global (peso maior).

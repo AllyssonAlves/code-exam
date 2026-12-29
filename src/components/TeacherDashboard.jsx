@@ -143,6 +143,8 @@ export function TeacherDashboard({
           <ExamsTab
             years={years}
             exams={exams}
+            webhookUrl={settings.webhookUrl}
+            adminToken={settings.adminToken}
             onUpdateCatalog={onUpdateCatalog}
           />
         )}
@@ -150,6 +152,8 @@ export function TeacherDashboard({
         {activeTab === 'results' && (
           <ResultsTab
             years={years}
+            exams={exams}
+            students={students}
             resultsLog={resultsLog}
             webhookUrl={settings.webhookUrl}
             adminToken={settings.adminToken}

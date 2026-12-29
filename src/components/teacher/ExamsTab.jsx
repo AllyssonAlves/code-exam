@@ -15,7 +15,13 @@ import {
 import { downloadJsonFile } from '../../utils/store';
 import { ExamEditorModal } from './ExamEditorModal';
 
-export function ExamsTab({ years, exams, onUpdateCatalog }) {
+export function ExamsTab({
+  years,
+  exams,
+  webhookUrl = '',
+  adminToken = '',
+  onUpdateCatalog,
+}) {
   const [filterYear, setFilterYear] = useState('ALL');
   const [editingTarget, setEditingTarget] = useState(null); // null | { mode: 'create' | 'edit', exam? }
   const fileInputRef = useRef(null);
@@ -347,6 +353,8 @@ export function ExamsTab({ years, exams, onUpdateCatalog }) {
         <ExamEditorModal
           years={years}
           initialExam={editingTarget.exam ?? null}
+          webhookUrl={webhookUrl}
+          adminToken={adminToken}
           onSave={handleSaveExam}
           onClose={() => setEditingTarget(null)}
         />

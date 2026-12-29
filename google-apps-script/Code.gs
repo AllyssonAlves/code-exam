@@ -297,6 +297,106 @@ function doGet(e) {
       });
     }
 
+    // Resumo seguro das entregas do próprio aluno (sem expor gabaritos nem outros alunos)
+    if (action === 'student_submissions') {
+      const targetEmail = String((e && e.parameter && e.parameter.email) || '')
+        .trim()
+        .toLowerCase();
+      if (!targetEmail || targetEmail.indexOf('@') === -1) {
+        return jsonResponse({ ok: false, error: 'Informe um e-mail institucional válido.' });
+      }
+
+      const sheet = getOrCreateResultsSheet(ss);
+      const rows = sheet.getDataRange().getValues();
+      if (rows.length <= 1) {
+        return jsonResponse({ ok: true, submissions: {} });
+      }
+
+      const col = getHeaderIndexMap(sheet);
+      const payloadIdx =
+        col['Payload JSON'] !== undefined ? col['Payload JSON'] : rows[0].length - 1;
+      const getVal = (row, headerName, fallbackIdx) => {
+        const idx = col[headerName] !== undefined ? col[headerName] : fallbackIdx;
+        return idx !== undefined ? row[idx] : '';
+      };
+
+      const submissionsByExam = {};
+      for (let i = 1; i < rows.length; i += 1) {
+        const r = rows[i];
+        const rowEmail = String(getVal(r, 'E-mail Institucional', 9) || '')
+          .trim()
+          .toLowerCase();
+        if (rowEmail !== targetEmail) continue;
+
+        const examId = String(getVal(r, 'ID Avaliação', 6) || '').trim();
+        if (!examId) continue;
+
+        let parsedPayload = null;
+        try {
+          const rawJson = r[payloadIdx];
+          parsedPayload = rawJson ? JSON.parse(String(rawJson)) : null;
+        } catch (err) {
+          parsedPayload = null;
+        }
+
+        const rawSubmitted = getVal(r, 'Data/Hora Envio', 1);
+        const submittedIso = rawSubmitted ? new Date(rawSubmitted).toISOString() : '';
+        const existing = submissionsByExam[examId];
+        if (existing && existing.submittedAt && submittedIso && existing.submittedAt > submittedIso) {
+          continue;
+        }
+
+        const questionFeedbacks = [];
+        if (parsedPayload && Array.isArray(parsedPayload.questions)) {
+          for (let q = 0; q < parsedPayload.questions.length; q += 1) {
+            const qItem = parsedPayload.questions[q];
+            const fb = String((qItem && qItem.teacherFeedback) || '').trim();
+            if (fb) {
+              questionFeedbacks.push({
+                questionId: String(qItem.questionId || ''),
+                title: String(qItem.title || 'Questão ' + (q + 1)),
+                feedback: fb,
+                pointsEarned: Number(qItem.pointsEarned || 0),
+                maxPoints: Number(qItem.maxPoints || 0),
+              });
+            }
+          }
+        }
+
+        const scoreObj = (parsedPayload && parsedPayload.score) || {};
+        submissionsByExam[examId] = {
+          recordId: String(getVal(r, 'ID Registro', 0) || ''),
+          examId: examId,
+          planMestraCode: String(getVal(r, 'Código Plan Mestra', 7) || ''),
+          submittedAt: submittedIso,
+          grade10: Number(getVal(r, 'Nota (0-10)', 10) || 0),
+          earnedPoints: Number(getVal(r, 'Pontos Obtidos', 11) || 0),
+          totalPoints: Number(getVal(r, 'Pontos Totais', 12) || 0),
+          percentage: Number(getVal(r, 'Percentual (%)', 13) || 0),
+          timeSpentFormatted: String(getVal(r, 'Tempo Gasto', 14) || ''),
+          correctionStatus: String(getVal(r, 'Status Correção', 16) || 'Corrigida'),
+          teacherFeedback: String((parsedPayload && parsedPayload.teacherFeedback) || '').trim(),
+          questionFeedbacks: questionFeedbacks,
+          sumWithQualitative: Boolean(scoreObj.sumWithQualitative),
+          qualitativeMaxPoints:
+            scoreObj.qualitativeMaxPoints !== undefined ? scoreObj.qualitativeMaxPoints : null,
+          qualitativeContribution:
+            scoreObj.qualitativeContribution !== undefined
+              ? scoreObj.qualitativeContribution
+              : null,
+          behaviorBonus:
+            scoreObj.behaviorBonus !== undefined ? scoreObj.behaviorBonus : null,
+          finalQualitativeGrade:
+            scoreObj.finalQualitativeGrade !== undefined
+              ? scoreObj.finalQualitativeGrade
+              : null,
+          syncedFromSheets: true,
+        };
+      }
+
+      return jsonResponse({ ok: true, submissions: submissionsByExam });
+    }
+
     const auth = verifyAdminToken(providedToken);
     if (!auth.ok) {
       return jsonResponse({
@@ -304,6 +404,49 @@ function doGet(e) {
         unauthorized: true,
         error: auth.error,
       });
+    }
+
+    if (action === 'plan_codes') {
+      const codeSet = {};
+      const codeRegex = /^[A-Z0-9]{2,6}-[A-Z0-9]{2,8}-A\d+$/i;
+
+      const scanRangeForCodes = (targetSheet, startRow, startCol, numRows, numCols) => {
+        if (!targetSheet || targetSheet.getLastRow() < startRow) return;
+        const actualRows = Math.min(numRows, targetSheet.getLastRow() - startRow + 1);
+        const actualCols = Math.min(numCols, Math.max(1, targetSheet.getLastColumn() - startCol + 1));
+        if (actualRows <= 0 || actualCols <= 0) return;
+        const vals = targetSheet.getRange(startRow, startCol, actualRows, actualCols).getValues();
+        for (let r = 0; r < vals.length; r += 1) {
+          for (let c = 0; c < vals[r].length; c += 1) {
+            const cell = String(vals[r][c] || '').trim().toUpperCase();
+            if (cell && codeRegex.test(cell)) {
+              codeSet[cell] = true;
+            }
+          }
+        }
+      };
+
+      const candidateSheets = ['Atividades', 'Avaliações', 'Avaliacoes', 'Config', 'Configurações'];
+      for (let s = 0; s < candidateSheets.length; s += 1) {
+        const sh = ss.getSheetByName(candidateSheets[s]);
+        if (sh) scanRangeForCodes(sh, 1, 1, 300, 12);
+      }
+
+      const siteSheet = ss.getSheetByName(SHEET_SITE_RESPONSES_NAME);
+      if (siteSheet) {
+        scanRangeForCodes(siteSheet, SITE_RESPONSES_FIRST_ROW, 3, 500, 1);
+      }
+
+      const resSheet = ss.getSheetByName(SHEET_RESULTS_NAME);
+      if (resSheet && resSheet.getLastRow() > 1) {
+        const resCol = getHeaderIndexMap(resSheet);
+        if (resCol['Código Plan Mestra'] !== undefined) {
+          scanRangeForCodes(resSheet, 2, resCol['Código Plan Mestra'] + 1, 500, 1);
+        }
+      }
+
+      const codes = Object.keys(codeSet).sort();
+      return jsonResponse({ ok: true, codes: codes });
     }
 
     if (action === 'students') {
