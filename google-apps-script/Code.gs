@@ -80,6 +80,29 @@ function getHeaderIndexMap(sheet) {
   return map;
 }
 
+function ensureSiteResponseRowFormulas(siteSheet, targetRow) {
+  const existing = siteSheet.getRange(targetRow, 6, 1, 5).getFormulas()[0];
+  const needsRepair = existing.slice(0, 4).some((f) => !f);
+  if (!needsRepair) return;
+
+  const sampleFormulas = siteSheet
+    .getRange(SITE_RESPONSES_FIRST_ROW, 6, 20, 5)
+    .getFormulas();
+  for (let i = 0; i < sampleFormulas.length; i += 1) {
+    if (sampleFormulas[i][0] && sampleFormulas[i][3]) {
+      const srcRow = SITE_RESPONSES_FIRST_ROW + i;
+      siteSheet
+        .getRange(srcRow, 6, 1, 5)
+        .copyTo(
+          siteSheet.getRange(targetRow, 6, 1, 5),
+          SpreadsheetApp.CopyPasteType.PASTE_FORMULA,
+          false
+        );
+      return;
+    }
+  }
+}
+
 function upsertSiteResponseRow(ss, opts) {
   const code = String((opts && opts.planMestraCode) || '').trim().toUpperCase();
   const email = String((opts && opts.studentEmail) || '').trim().toLowerCase();
@@ -109,6 +132,7 @@ function upsertSiteResponseRow(ss, opts) {
       if (rowEmail === email && rowCode === code) {
         const targetRow = SITE_RESPONSES_FIRST_ROW + i;
         siteSheet.getRange(targetRow, 4, 1, 2).setValues([[earned, total]]);
+        ensureSiteResponseRowFormulas(siteSheet, targetRow);
         return {
           syncedToSiteResponses: true,
           updatedExisting: true,
@@ -137,6 +161,7 @@ function upsertSiteResponseRow(ss, opts) {
   siteSheet
     .getRange(targetRow, 1, 1, 5)
     .setValues([[validDate, email, code, earned, total]]);
+  ensureSiteResponseRowFormulas(siteSheet, targetRow);
 
   return {
     syncedToSiteResponses: true,
