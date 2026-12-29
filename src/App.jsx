@@ -4,7 +4,7 @@ import { ExamScreen } from './components/ExamScreen';
 import { ResultScreen } from './components/ResultScreen';
 import { TeacherDashboard } from './components/TeacherDashboard';
 import { TeacherLoginModal } from './components/teacher/TeacherLoginModal';
-import { calculateExamResult, prepareExamSnapshot } from './utils/scoring';
+import { calculateExamResult, formatDuration, prepareExamSnapshot } from './utils/scoring';
 import {
   clearSession,
   loadSession,
@@ -13,9 +13,11 @@ import {
   saveTheme,
 } from './utils/storage';
 import {
+  appendResultLog,
   clearStudentSubmissions,
   loadAuthenticatedStudent,
   loadCatalog,
+  loadResultsLog,
   loadSettings,
   loadStudents,
   loadSubmissions,
@@ -23,6 +25,7 @@ import {
   resetStudentsToDefault,
   saveAuthenticatedStudent,
   saveCatalog,
+  saveResultsLog,
   saveSettings,
   saveStudentSubmission,
   saveStudents,
@@ -36,6 +39,7 @@ export function App() {
   const [students, setStudents] = useState(() => loadStudents());
   const [settings, setSettings] = useState(() => loadSettings());
   const [submissions, setSubmissions] = useState(() => loadSubmissions());
+  const [resultsLog, setResultsLog] = useState(() => loadResultsLog());
   const [authenticatedStudent, setAuthenticatedStudent] = useState(() =>
     loadAuthenticatedStudent()
   );
@@ -177,9 +181,16 @@ export function App() {
           codeTestResults: updatedTestResults,
         });
 
+        const finishedAtIso = new Date(finishedAtMs).toISOString();
+        const recordId = `${activeExam.id}__${(
+          session.studentEmail || session.studentName
+        )
+          .trim()
+          .toLowerCase()}__${finishedAtIso}`;
+
         if (session.studentEmail) {
           const nextSubs = saveStudentSubmission(session.studentEmail, activeExam.id, {
-            submittedAt: new Date(finishedAtMs).toISOString(),
+            submittedAt: finishedAtIso,
             grade10: resultSummary.grade10,
             percentage: resultSummary.percentage,
             earnedPoints: resultSummary.earnedPoints,
@@ -190,12 +201,67 @@ export function App() {
           setSubmissions(nextSubs);
         }
 
+        const fullPayload = {
+          app: 'CodeExam',
+          recordId,
+          examId: activeExam.id,
+          examTitle: activeExam.title,
+          year: activeExam.year ?? session.studentYear ?? '',
+          subject: activeExam.subject ?? '',
+          studentName: session.studentName,
+          studentEmail: session.studentEmail ?? '',
+          studentYear: session.studentYear ?? activeExam.year ?? '',
+          studentClass: session.studentClass,
+          startedAt: session.startedAt,
+          finishedAt: finishedAtIso,
+          autoFinished: Boolean(autoFinished),
+          timeSpentSeconds,
+          timeSpentFormatted: formatDuration(timeSpentSeconds),
+          score: {
+            earnedPoints: resultSummary.earnedPoints,
+            totalPoints: resultSummary.totalPoints,
+            autoGradablePoints: resultSummary.autoGradablePoints,
+            hasManualQuestions: resultSummary.hasManualQuestions,
+            grade10: resultSummary.grade10,
+            percentage: resultSummary.percentage,
+          },
+          antiCheat: {
+            tabSwitchCount: (session.tabSwitchLog ?? []).length,
+            events: session.tabSwitchLog ?? [],
+          },
+          questions: resultSummary.questionResults,
+        };
+
+        const nextLog = appendResultLog({
+          recordId,
+          submittedAt: finishedAtIso,
+          year: fullPayload.year,
+          studentClass: session.studentClass,
+          subject: fullPayload.subject,
+          examTitle: activeExam.title,
+          examId: activeExam.id,
+          studentName: session.studentName,
+          studentEmail: session.studentEmail ?? '',
+          grade10: resultSummary.grade10,
+          earnedPoints: resultSummary.earnedPoints,
+          totalPoints: resultSummary.totalPoints,
+          percentage: resultSummary.percentage,
+          timeSpentFormatted: fullPayload.timeSpentFormatted,
+          tabSwitchCount: fullPayload.antiCheat.tabSwitchCount,
+          correctionStatus: resultSummary.hasManualQuestions
+            ? 'Aguardando correção'
+            : 'Corrigida',
+          payload: fullPayload,
+        });
+        setResultsLog(nextLog);
+
         setSession((prev) => {
           if (!prev) return prev;
           return {
             ...prev,
             status: 'finished',
-            finishedAt: new Date(finishedAtMs).toISOString(),
+            recordId,
+            finishedAt: finishedAtIso,
             autoFinished,
             timeSpentSeconds,
             codeTestResults: updatedTestResults,
@@ -270,6 +336,27 @@ export function App() {
   const handleClearStudentSubmissions = (studentEmail) => {
     const nextSubs = clearStudentSubmissions(studentEmail);
     setSubmissions(nextSubs);
+  };
+
+  const handleUpdateResultRecord = (updatedRecord) => {
+    const nextLog = resultsLog.some((r) => r.recordId === updatedRecord.recordId)
+      ? resultsLog.map((r) => (r.recordId === updatedRecord.recordId ? updatedRecord : r))
+      : [updatedRecord, ...resultsLog];
+    saveResultsLog(nextLog);
+    setResultsLog(nextLog);
+
+    if (updatedRecord.studentEmail && updatedRecord.examId) {
+      const nextSubs = saveStudentSubmission(updatedRecord.studentEmail, updatedRecord.examId, {
+        submittedAt: updatedRecord.submittedAt,
+        grade10: updatedRecord.grade10,
+        percentage: updatedRecord.percentage,
+        earnedPoints: updatedRecord.earnedPoints,
+        totalPoints: updatedRecord.totalPoints,
+        timeSpentSeconds: updatedRecord.payload?.timeSpentSeconds ?? 0,
+        autoFinished: Boolean(updatedRecord.payload?.autoFinished),
+      });
+      setSubmissions(nextSubs);
+    }
   };
 
   const handleStartExam = ({
@@ -389,6 +476,7 @@ export function App() {
     return (
       <ResultScreen
         exam={activeExam}
+        recordId={session.recordId}
         studentName={session.studentName}
         studentEmail={session.studentEmail}
         studentYear={session.studentYear}
@@ -414,6 +502,7 @@ export function App() {
         exams={exams}
         students={students}
         submissions={submissions}
+        resultsLog={resultsLog}
         settings={settings}
         onUpdateCatalog={handleUpdateCatalog}
         onUpdateStudents={handleUpdateStudents}
@@ -421,6 +510,7 @@ export function App() {
         onResetCatalog={handleResetCatalog}
         onResetStudents={handleResetStudents}
         onClearStudentSubmissions={handleClearStudentSubmissions}
+        onUpdateResultRecord={handleUpdateResultRecord}
         onExit={() => setTeacherMode(false)}
         theme={theme}
         onToggleTheme={handleToggleTheme}

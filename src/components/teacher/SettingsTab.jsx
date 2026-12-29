@@ -1,6 +1,17 @@
 import { useState } from 'react';
-import { Check, KeyRound, Plus, RotateCcw, X } from 'lucide-react';
+import {
+  Check,
+  ExternalLink,
+  FileSpreadsheet,
+  KeyRound,
+  Loader2,
+  Plus,
+  RotateCcw,
+  X,
+} from 'lucide-react';
+import { MASTER_SPREADSHEET_URL } from '../../config';
 import { hashPassword, verifyPassword } from '../../utils/crypto';
+import { pingWebhook } from '../../utils/sheetsSync';
 
 export function SettingsTab({
   years,
@@ -14,6 +25,7 @@ export function SettingsTab({
   const [allowedDomain, setAllowedDomain] = useState(settings.allowedEmailDomain ?? '');
   const [webhookUrl, setWebhookUrl] = useState(settings.webhookUrl ?? '');
   const [savedBanner, setSavedBanner] = useState('');
+  const [pingResult, setPingResult] = useState({ status: 'idle', text: '' });
 
   // Alterar e-mail / senha do professor
   const [teacherEmailInput, setTeacherEmailInput] = useState(
@@ -36,6 +48,22 @@ export function SettingsTab({
     });
     setSavedBanner('Configurações salvas neste navegador.');
     setTimeout(() => setSavedBanner(''), 3000);
+  };
+
+  const handleTestWebhook = async () => {
+    setPingResult({ status: 'loading', text: '' });
+    const res = await pingWebhook(webhookUrl);
+    if (res.ok) {
+      setPingResult({
+        status: 'ok',
+        text: `Conectado com sucesso à planilha: "${res.spreadsheetName}"`,
+      });
+    } else {
+      setPingResult({
+        status: 'error',
+        text: `Falha ao testar conexão: ${res.error}`,
+      });
+    }
   };
 
   const handleChangeTeacherPass = async (e) => {
@@ -217,31 +245,34 @@ export function SettingsTab({
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* E-mail Institucional & Webhook */}
+        {/* E-mail Institucional & Integração Plan Mestra DDS BT */}
         <form
           onSubmit={handleSaveGeneral}
           className="space-y-4 rounded-2xl border border-zinc-200/80 bg-white p-6 text-xs shadow-2xs dark:border-zinc-800/90 dark:bg-zinc-900/60"
         >
-          <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            Domínio Institucional e Envio de Notas
-          </h3>
-
-          <div>
-            <label className="mb-1 block font-medium text-zinc-700 dark:text-zinc-300">
-              Restringir domínio de e-mail institucional (opcional)
-            </label>
-            <input
-              type="text"
-              value={allowedDomain}
-              onChange={(e) => setAllowedDomain(e.target.value)}
-              placeholder="Ex.: @aluno.ce.gov.br (vazio aceita qualquer domínio)"
-              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-blue-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
-            />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+              <FileSpreadsheet className="h-4 w-4 text-emerald-500" />
+              Integração com Plan Mestra DDS BT
+            </h3>
+            <a
+              href={MASTER_SPREADSHEET_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+            >
+              <span>Abrir Planilha</span>
+              <ExternalLink className="h-3 w-3" />
+            </a>
           </div>
 
+          <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+            Cole o código de <code>google-apps-script/Code.gs</code> na planilha (<strong>Extensões → Apps Script → Implantar → App da Web</strong>) e informe abaixo a URL <code>/exec</code> gerada. Para valer em todos os computadores dos alunos, fixe essa mesma URL em <code>SUBMIT_WEBHOOK_URL</code> no arquivo <code>src/config.js</code>.
+          </p>
+
           <div>
             <label className="mb-1 block font-medium text-zinc-700 dark:text-zinc-300">
-              URL do Webhook para notas (Google Apps Script / Supabase)
+              URL do Apps Script / Webhook (<code>/exec</code>)
             </label>
             <input
               type="url"
@@ -252,6 +283,31 @@ export function SettingsTab({
             />
           </div>
 
+          <div>
+            <label className="mb-1 block font-medium text-zinc-700 dark:text-zinc-300">
+              Restringir domínio de e-mail institucional dos alunos (opcional)
+            </label>
+            <input
+              type="text"
+              value={allowedDomain}
+              onChange={(e) => setAllowedDomain(e.target.value)}
+              placeholder="Ex.: @aluno.ce.gov.br (vazio aceita qualquer domínio)"
+              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-blue-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+            />
+          </div>
+
+          {pingResult.text && (
+            <div
+              className={`rounded-xl border px-3 py-2 font-medium ${
+                pingResult.status === 'ok'
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                  : 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400'
+              }`}
+            >
+              {pingResult.text}
+            </div>
+          )}
+
           {savedBanner && (
             <div className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
               <Check className="h-3.5 w-3.5" />
@@ -259,12 +315,23 @@ export function SettingsTab({
             </div>
           )}
 
-          <div>
+          <div className="flex flex-wrap gap-2">
             <button
               type="submit"
               className="rounded-xl bg-zinc-900 px-4 py-2 font-semibold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
             >
               Salvar Configurações
+            </button>
+            <button
+              type="button"
+              onClick={handleTestWebhook}
+              disabled={!webhookUrl.trim() || pingResult.status === 'loading'}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-4 py-2 font-semibold text-zinc-700 hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            >
+              {pingResult.status === 'loading' && (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              )}
+              Testar Conexão
             </button>
           </div>
         </form>

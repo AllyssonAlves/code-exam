@@ -44,6 +44,20 @@ Todos os alunos de demonstração iniciam com a senha **`aluno123`**:
 
 ---
 
+## Integração com a Planilha Mestra (Google Planilhas)
+
+O projeto inclui o script pronto em [`google-apps-script/Code.gs`](google-apps-script/Code.gs) para enviar automaticamente uma cópia de todas as notas e respostas para sua planilha **Plan Mestra DDS BT** (aba `Notas_CodeExam`) e exibi-las também na aba **Notas & Entregas** do Painel do Professor:
+
+1. Abra a planilha **Plan Mestra DDS BT** no Google Planilhas.
+2. Acesse **Extensões → Apps Script**.
+3. Cole o conteúdo de `google-apps-script/Code.gs` e salve.
+4. Clique em **Implantar → Nova implantação → App da Web**:
+   - **Executar como:** Eu (`allyson.carvalho@prof.ce.gov.br`)
+   - **Quem pode acessar:** Qualquer pessoa
+5. Copie a URL `/exec` gerada e cole em `SUBMIT_WEBHOOK_URL` dentro de `src/config.js` (para que todos os alunos enviem automaticamente) e/ou teste em **Painel do Professor → Turmas & Configurações**.
+
+---
+
 ## Fluxo no GitHub Pages (Sem Backend)
 
 Como o GitHub Pages serve arquivos estáticos:

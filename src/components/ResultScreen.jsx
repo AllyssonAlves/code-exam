@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Award,
@@ -13,10 +13,12 @@ import {
 } from 'lucide-react';
 import { SUBMIT_WEBHOOK_URL } from '../config';
 import { formatDuration } from '../utils/scoring';
+import { submitResultToWebhook } from '../utils/sheetsSync';
 import { ThemeToggle } from './ThemeToggle';
 
 export function ResultScreen({
   exam,
+  recordId,
   studentName,
   studentEmail,
   studentYear,
@@ -34,11 +36,15 @@ export function ResultScreen({
 }) {
   const [submitStatus, setSubmitStatus] = useState('idle'); // 'idle' | 'sending' | 'sent' | 'error'
   const [submitMessage, setSubmitMessage] = useState('');
+  const sentOnceRef = useRef(false);
 
   const targetWebhook = (webhookUrl || SUBMIT_WEBHOOK_URL || '').trim();
 
   const payload = {
     app: 'CodeExam',
+    recordId:
+      recordId ||
+      `${exam.id}__${(studentEmail || studentName).trim().toLowerCase()}__${finishedAt}`,
     examId: exam.id,
     examTitle: exam.title,
     year: exam.year ?? studentYear ?? '',
@@ -55,6 +61,8 @@ export function ResultScreen({
     score: {
       earnedPoints: result.earnedPoints,
       totalPoints: result.totalPoints,
+      autoGradablePoints: result.autoGradablePoints,
+      hasManualQuestions: result.hasManualQuestions,
       grade10: result.grade10,
       percentage: result.percentage,
     },
@@ -70,19 +78,9 @@ export function ResultScreen({
     setSubmitStatus('sending');
     setSubmitMessage('');
     try {
-      const response = await fetch(targetWebhook, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
+      await submitResultToWebhook(targetWebhook, payload);
       setSubmitStatus('sent');
-      setSubmitMessage('Resultado enviado com sucesso para o servidor configurado.');
+      setSubmitMessage('Cópia do resultado enviada com sucesso para a Plan Mestra / API configurada.');
     } catch (err) {
       setSubmitStatus('error');
       setSubmitMessage(
@@ -92,7 +90,8 @@ export function ResultScreen({
   };
 
   useEffect(() => {
-    if (targetWebhook) {
+    if (targetWebhook && !sentOnceRef.current) {
+      sentOnceRef.current = true;
       sendToWebhook();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

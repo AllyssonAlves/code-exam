@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   ArrowLeft,
+  Award,
   BookOpen,
   Code2,
   Info,
@@ -12,6 +13,7 @@ import { TEACHER_DEFAULT_PASSWORD_HASH } from '../config';
 import { ThemeToggle } from './ThemeToggle';
 import { StudentsTab } from './teacher/StudentsTab';
 import { ExamsTab } from './teacher/ExamsTab';
+import { ResultsTab } from './teacher/ResultsTab';
 import { SettingsTab } from './teacher/SettingsTab';
 
 export function TeacherDashboard({
@@ -19,6 +21,7 @@ export function TeacherDashboard({
   exams,
   students,
   submissions = {},
+  resultsLog = [],
   settings,
   onUpdateCatalog,
   onUpdateStudents,
@@ -26,15 +29,17 @@ export function TeacherDashboard({
   onResetCatalog,
   onResetStudents,
   onClearStudentSubmissions,
+  onUpdateResultRecord,
   onExit,
   theme,
   onToggleTheme,
 }) {
-  const [activeTab, setActiveTab] = useState('students'); // 'students' | 'exams' | 'settings'
+  const [activeTab, setActiveTab] = useState('students'); // 'students' | 'exams' | 'results' | 'settings'
 
   const tabs = [
     { id: 'students', label: `Alunos & Senhas (${students.length})`, icon: Users },
     { id: 'exams', label: `Provas (${exams.length})`, icon: BookOpen },
+    { id: 'results', label: `Notas & Entregas (${resultsLog.length})`, icon: Award },
     { id: 'settings', label: 'Turmas & Configurações', icon: Settings },
   ];
 
@@ -137,6 +142,15 @@ export function TeacherDashboard({
             years={years}
             exams={exams}
             onUpdateCatalog={onUpdateCatalog}
+          />
+        )}
+
+        {activeTab === 'results' && (
+          <ResultsTab
+            years={years}
+            resultsLog={resultsLog}
+            webhookUrl={settings.webhookUrl}
+            onUpdateResultRecord={onUpdateResultRecord}
           />
         )}
 

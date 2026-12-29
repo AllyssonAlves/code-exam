@@ -7,6 +7,9 @@
  */
 export const SUBMIT_WEBHOOK_URL = '';
 
+export const MASTER_SPREADSHEET_URL =
+  'https://docs.google.com/spreadsheets/d/1-P25O6gnqn_5auEV7SvfATeaFAHUgvc3gjQjYO4Ulqo/edit?gid=1304395666#gid=1304395666';
+
 export const PROJECTS_SITE = {
   label: 'Prof. Allysson Alves - Projetos',
   url: 'https://sites.google.com/prof.ce.gov.br/professorallysson/projetos?authuser=3',
@@ -32,5 +35,6 @@ export const APP_CONFIG = {
   settingsStorageKey: 'codeexam_settings_v1',
   studentAuthStorageKey: 'codeexam_student_auth_v1',
   submissionsStorageKey: 'codeexam_submissions_v1',
+  resultsLogStorageKey: 'codeexam_results_log_v1',
   pyodideIndexUrl: 'https://cdn.jsdelivr.net/pyodide/v0.27.5/full/',
 };

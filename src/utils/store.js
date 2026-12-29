@@ -122,6 +122,27 @@ export function clearStudentSubmissions(studentEmail) {
   return next;
 }
 
+export function loadResultsLog() {
+  const stored = readJson(APP_CONFIG.resultsLogStorageKey, null);
+  return Array.isArray(stored) ? stored : [];
+}
+
+export function appendResultLog(record) {
+  const current = loadResultsLog();
+  const idx = current.findIndex((r) => r.recordId === record.recordId);
+  const next =
+    idx >= 0
+      ? current.map((r, i) => (i === idx ? record : r))
+      : [record, ...current];
+  writeJson(APP_CONFIG.resultsLogStorageKey, next);
+  return next;
+}
+
+export function saveResultsLog(records) {
+  writeJson(APP_CONFIG.resultsLogStorageKey, records);
+  return records;
+}
+
 export function downloadJsonFile(filename, data) {
   const blob = new Blob([JSON.stringify(data, null, 2)], {
     type: 'application/json;charset=utf-8',
