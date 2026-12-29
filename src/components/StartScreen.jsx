@@ -12,6 +12,7 @@ import {
   Lock,
   LogOut,
   Mail,
+  Maximize,
   Play,
   Shield,
   ShieldAlert,
@@ -553,17 +554,25 @@ export function StartScreen({
                             {selectedExam.subject}
                           </span>
                         </div>
-                        {selectedSubmission ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            Concluída
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-                            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                            Pendente para realizar
-                          </span>
-                        )}
+                        <div className="flex flex-wrap items-center gap-2">
+                          {selectedExam.requireFullscreen && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 px-2.5 py-0.5 text-[11px] font-medium text-blue-600 dark:text-blue-400">
+                              <Maximize className="h-3 w-3" />
+                              Tela cheia obrigatória
+                            </span>
+                          )}
+                          {selectedSubmission ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              Concluída
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                              Pendente para realizar
+                            </span>
+                          )}
+                        </div>
                       </div>
                       <h2 className="mt-2.5 text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
                         {selectedExam.title}
@@ -653,15 +662,18 @@ export function StartScreen({
                       <div className="mt-7 border-t border-zinc-200/80 pt-5 dark:border-zinc-800/80">
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            if (selectedExam.requireFullscreen) {
+                              document.documentElement.requestFullscreen?.().catch(() => {});
+                            }
                             onStartExam({
                               studentName: currentStudent.name,
                               studentEmail: currentStudent.email,
                               studentYear: currentStudent.year,
                               studentClass: currentStudent.className,
                               exam: selectedExam,
-                            })
-                          }
+                            });
+                          }}
                           className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
                         >
                           <Play className="h-4 w-4 fill-current" />

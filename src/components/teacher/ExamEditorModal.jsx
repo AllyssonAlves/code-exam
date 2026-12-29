@@ -77,9 +77,10 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
       durationMinutes: 45,
       published: true,
       blockPaste: true,
+      requireFullscreen: false,
       shuffleQuestions: true,
       shuffleOptions: true,
-      showCorrectionOnResult: true,
+      showCorrectionOnResult: false,
       instructionsText:
         'Leia atentamente cada enunciado.\nSeu progresso é salvo automaticamente.',
       questions: [createEmptyMcQuestion(1)],
@@ -209,6 +210,7 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
       durationMinutes: Math.max(5, Number(draft.durationMinutes) || 45),
       published: draft.published !== false,
       blockPaste: Boolean(draft.blockPaste),
+      requireFullscreen: Boolean(draft.requireFullscreen),
       shuffleQuestions: Boolean(draft.shuffleQuestions),
       shuffleOptions: Boolean(draft.shuffleOptions),
       showCorrectionOnResult: draft.showCorrectionOnResult !== false,
@@ -392,13 +394,25 @@ export function ExamEditorModal({ years, initialExam, onSave, onClose }) {
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
-                  checked={draft.showCorrectionOnResult !== false}
+                  checked={draft.showCorrectionOnResult === false}
                   onChange={(e) =>
-                    setDraft((p) => ({ ...p, showCorrectionOnResult: e.target.checked }))
+                    setDraft((p) => ({ ...p, showCorrectionOnResult: !e.target.checked }))
                   }
                 />
                 <span className="font-medium text-zinc-700 dark:text-zinc-300">
-                  Mostrar gabarito após finalizar
+                  Ocultar gabarito ao finalizar
+                </span>
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={Boolean(draft.requireFullscreen)}
+                  onChange={(e) =>
+                    setDraft((p) => ({ ...p, requireFullscreen: e.target.checked }))
+                  }
+                />
+                <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                  Exigir Modo Tela Cheia
                 </span>
               </label>
             </div>

@@ -6,6 +6,7 @@ import {
   Eye,
   EyeOff,
   Lock,
+  Maximize,
   Plus,
   Trash2,
   Unlock,
@@ -61,6 +62,26 @@ export function ExamsTab({ years, exams, onUpdateCatalog }) {
       years,
       exams: exams.map((e) =>
         e.id === examId ? { ...e, blockPaste: !e.blockPaste } : e
+      ),
+    });
+  };
+
+  const handleToggleCorrection = (examId) => {
+    onUpdateCatalog({
+      years,
+      exams: exams.map((e) =>
+        e.id === examId
+          ? { ...e, showCorrectionOnResult: e.showCorrectionOnResult === false }
+          : e
+      ),
+    });
+  };
+
+  const handleToggleFullscreen = (examId) => {
+    onUpdateCatalog({
+      years,
+      exams: exams.map((e) =>
+        e.id === examId ? { ...e, requireFullscreen: !e.requireFullscreen } : e
       ),
     });
   };
@@ -189,6 +210,11 @@ export function ExamsTab({ years, exams, onUpdateCatalog }) {
                       Gabarito oculto
                     </span>
                   )}
+                  {exam.requireFullscreen && (
+                    <span className="rounded-md bg-blue-500/10 px-2 py-0.5 font-medium text-blue-600 dark:text-blue-400">
+                      Tela cheia
+                    </span>
+                  )}
                 </div>
 
                 <h3 className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
@@ -243,6 +269,29 @@ export function ExamsTab({ years, exams, onUpdateCatalog }) {
                       Cola livre
                     </>
                   )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleToggleCorrection(exam.id)}
+                  title="Ocultar ou mostrar gabarito ao finalizar"
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-[11px] font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                >
+                  {exam.showCorrectionOnResult === false ? 'Gabarito oculto' : 'Gabarito visível'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleToggleFullscreen(exam.id)}
+                  title="Alternar exigência de Tela Cheia"
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-[11px] font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                >
+                  <Maximize
+                    className={`h-3.5 w-3.5 ${
+                      exam.requireFullscreen ? 'text-blue-500' : 'text-zinc-400'
+                    }`}
+                  />
+                  {exam.requireFullscreen ? 'Tela cheia' : 'Janela normal'}
                 </button>
 
                 <button

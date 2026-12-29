@@ -152,6 +152,10 @@ export function App() {
             codeTestResults: updatedTestResults,
           };
         });
+
+        if (typeof document !== 'undefined' && document.fullscreenElement) {
+          document.exitFullscreen?.().catch(() => {});
+        }
       } finally {
         finishingRef.current = false;
         setIsFinishing(false);

@@ -106,7 +106,26 @@ export function ResultScreen({
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '');
 
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+    // Se o gabarito estiver ocultado pelo professor, omite gabarito e acerto individual no arquivo baixado pelo aluno
+    const downloadablePayload =
+      exam.showCorrectionOnResult === false
+        ? {
+            ...payload,
+            questions: payload.questions.map((q) => {
+              if (q.type !== 'multiple_choice') return q;
+              const {
+                correctOption,
+                displayCorrectOption,
+                isCorrect,
+                pointsEarned,
+                ...rest
+              } = q;
+              return rest;
+            }),
+          }
+        : payload;
+
+    const blob = new Blob([JSON.stringify(downloadablePayload, null, 2)], {
       type: 'application/json;charset=utf-8',
     });
     const url = URL.createObjectURL(blob);
@@ -345,7 +364,7 @@ export function ResultScreen({
                   </div>
 
                   <div className="shrink-0 self-start rounded-lg bg-zinc-100 px-3 py-1.5 font-mono text-xs font-semibold text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200 sm:self-center">
-                    {q.pointsEarned} / {q.maxPoints} pts
+                    {hideCorrection ? 'Registrada' : `${q.pointsEarned} / ${q.maxPoints} pts`}
                   </div>
                 </div>
               );

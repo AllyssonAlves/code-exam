@@ -16,6 +16,7 @@ import {
   HelpCircle,
   Loader2,
   Lock,
+  Maximize,
   Play,
   RotateCcw,
   Terminal,
@@ -67,8 +68,14 @@ export function ExamScreen({
   const [isRunningTests, setIsRunningTests] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
   const [showFinishModal, setShowFinishModal] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(() =>
+    typeof document !== 'undefined' ? Boolean(document.fullscreenElement) : false
+  );
 
   const lastSwitchTimeRef = useRef(0);
+  const wasFullscreenRef = useRef(
+    typeof document !== 'undefined' ? Boolean(document.fullscreenElement) : false
+  );
   const currentQuestionRef = useRef(exam.questions[0]?.id);
   const toastTimerRef = useRef(null);
 
@@ -137,6 +144,40 @@ export function ExamScreen({
       window.removeEventListener('blur', handleWindowBlur);
     };
   }, [onTabSwitch]);
+
+  // Monitoramento de Modo Tela Cheia opcional
+  useEffect(() => {
+    if (!exam.requireFullscreen) return undefined;
+
+    const handleFullscreenChange = () => {
+      const active = Boolean(document.fullscreenElement);
+      setIsFullscreen(active);
+
+      if (active) {
+        wasFullscreenRef.current = true;
+      } else if (wasFullscreenRef.current && !isFinishing) {
+        wasFullscreenRef.current = false;
+        onTabSwitch({
+          timestamp: new Date().toISOString(),
+          type: 'fullscreen_exit',
+          questionId: currentQuestionRef.current,
+        });
+        showToast(
+          'Saída da Tela Cheia registrada no histórico da prova. Retorne à Tela Cheia.',
+          'warning'
+        );
+      }
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, [exam.requireFullscreen, isFinishing, onTabSwitch]);
+
+  const handleEnterFullscreen = () => {
+    document.documentElement.requestFullscreen?.().catch(() => {
+      showToast('Não foi possível ativar a Tela Cheia neste navegador.', 'info');
+    });
+  };
 
   // Determina o status de cada questão para navegação e contagem
   const getQuestionStatus = (question) => {
@@ -254,6 +295,26 @@ export function ExamScreen({
         onRequestFinish={() => setShowFinishModal(true)}
         isFinishing={isFinishing}
       />
+
+      {exam.requireFullscreen && !isFullscreen && (
+        <div className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs font-medium text-amber-800 dark:text-amber-300">
+          <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Maximize className="h-3.5 w-3.5 shrink-0" />
+              <span>
+                Esta avaliação exige o <strong>Modo Tela Cheia</strong>. Mantenha a tela cheia ativada durante a prova.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleEnterFullscreen}
+              className="rounded-lg bg-amber-600 px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-amber-500"
+            >
+              Ativar Tela Cheia
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Indicador de carregamento assíncrono do Pyodide — exibido apenas enquanto inicializa */}
       {pyodideState.status === 'loading' && (
